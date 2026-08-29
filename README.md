@@ -272,3 +272,77 @@ erDiagram
 - Üzleti műveletek: backend oldali (Cloud Functions vagy Cloud Run) hitelesített tranzakciók.
 - Védelem: szerepkör-alapú Security Rules, Storage-korlátok, App Check.
 
+## 8. Első MVP
+
+Az első verzió egyetlen termelőre vagy közösen kezelt termelői kínálatra épül.
+
+MVP fókusz:
+
+- bejelentkezés és regisztráció,
+- termékkatalógus,
+- kosárkezelés,
+- tranzakciós rendelésleadás,
+- vásárlói és termelői rendeléskezelés,
+- rendelési státuszok,
+- alap értesítések.
+
+## 9. Out-of-scope elemek
+
+Az első kiadásba nem tartozik bele:
+
+- többtermelős piactér és termelőnkénti elszámolás,
+- bonyolult számlázási vagy pénzügyi integráció,
+- fejlett logisztikai optimalizálás,
+- valós idejű kereslet-előrejelzés történeti adatok nélkül,
+- önálló chatbot jellegű MI-funkció, amely nincs a vásárlási folyamatba ágyazva.
+
+## 10. MI-képesség
+
+A rendszer kiemelt, termékmaghoz kötött MI-funkciója egy személyre szabott heti zöldségkosár-ajánló.
+
+Az ajánló figyelembe veszi:
+
+- háztartásméret,
+- költségkeret,
+- kedvelt termékek,
+- étrendi és allergén korlátozások,
+- aktuális szezonális készlet.
+
+Az MI magyarázatot vagy receptötletet adhat, de az ár-, készlet- és allergénkorlátok ellenőrzését hagyományos üzleti logika végzi.
+
+## 11. MI-képesség mérési terve
+
+Javasolt mérőszámok:
+
+- ajánlott kosár elfogadási arány,
+- ajánlás utáni kosármódosítások száma,
+- rendelésleadási konverzió ajánlás után,
+- készlethez illeszkedő ajánlott tételek aránya,
+- allergén- vagy szabályszegés előfordulása,
+- rövid elégedettségi visszajelzés pontszáma.
+
+Értékelési keret:
+
+- ajánlott és tényleges kosár összevetése,
+- döntési idő csökkenésének mérése,
+- szabálysértés nélküli ajánlások aránya,
+- rendelési értékre és pazarláscsökkentésre gyakorolt hatás elemzése.
+
+## 12. Tervezett adatmodell összefoglaló
+
+Az adatmodell Firestore-központú, de a rendelés és készletfoglalás üzleti műveletei backend oldalon futnak tranzakcióban.
+
+Fő entitások:
+
+- users,
+- products,
+- inventorySnapshots,
+- orders,
+- orderItems,
+- orderEvents,
+- reviews,
+- pickupPoints,
+- deliveryZones,
+- timeSlots,
+- substitutions,
+- recommendationProfiles.
