@@ -9,3 +9,52 @@
 - Saját döntés:
 - Eredmény:
 - Megjegyzés:
+
+## Bejegyzés 001
+
+- Dátum: 2026-08-29
+- Prompt: Az alábbi szöveg alapján készíts egy tömör, de szakmailag megalapozott MVP-összefoglalót egy szakdolgozati témához.
+
+	A cél egy helyi termelői zöldségrendeléseket támogató webalkalmazás bemutatása. Ne egyszerű általános webshopként kezeld, hanem emeld ki azokat a termelői sajátosságokat, amelyek mérnöki és szakdolgozati szempontból mélységet adnak a rendszernek.
+
+	Az összefoglaló térjen ki röviden:
+
+	- a probléma és a rendszer céljára,
+	- a célfelhasználókra,
+	- a termelői folyamat sajátosságaira,
+	- az első MVP fő funkcióira,
+	- a javasolt technológiai stackre,
+	- a backend és adatkezelés fontosabb biztonsági szempontjaira,
+	- az MI-funkcióra és annak szerepére,
+	- az MI-funkció mérhetőségére,
+	- a későbbi, MVP-n kívüli bővítési lehetőségekre,
+	- a konkurencia/példarendszerek rövid említésére,
+	- valamint az MI-támogatott fejlesztési folyamat követelményeire.
+	A technológiai alap:
+
+	- Angular frontend,
+	- Firebase Auth hitelesítés,
+	- Firebase Firestore adatkezelés,
+	- Firebase Storage képtárolás,
+	- Firebase Hosting,
+	- Cloud Functions vagy Cloud Run backend oldali üzleti műveletekhez.
+	A projekt központi sajátosságai legyenek a szezonális és gyorsan változó készlet, súlyra vagy darabra értékesítés, rendelési határidők, átvételi/kiszállítási lehetőségek, időablakok, helyettesítő termékek, komissiózás és a teljes rendelési állapotfolyamat.
+
+	Az első MVP maradjon egyetlen termelőre vagy közösen kezelt termelői kínálatra korlátozva. A többtermelős marketplace, összetett elszámolás, fejlett logisztikai optimalizálás és hasonló komplex funkciók legyenek későbbi lehetőségek.
+
+	A kiemelt MI-funkció egy készletkorlátos, személyre szabott heti zöldségkosár-ajánló legyen. Vegye figyelembe például a háztartás méretét, költségkeretet, kedvelt termékeket, étrendi/allergén korlátozásokat és az aktuális készletet. Fontos, hogy az MI ne kezelje önállóan az ár-, készlet- és allergénszabályokat: ezeket hagyományos programlogika ellenőrizze.
+
+	A konkurenciaelemzésnél említsd meg az Open Food Network és Local Line rendszereket, és vond le azt a következtetést, hogy a termelői rendszer értéke nem pusztán a katalógusban, hanem a készlet-, rendelési-, logisztikai- és teljesítési folyamatokban van.
+
+	A biztonsági résznél emeld ki, hogy a rendelés és készletfoglalás ne közvetlen, ellenőrizetlen kliensoldali Firestore-írás legyen, hanem hitelesített backend művelet és Firestore-tranzakció biztosítsa a konzisztenciát és a túladás elkerülését. Térj ki röviden a szerepkör-alapú Security Rules, Storage-korlátozások, App Check és integrációs tesztek szükségességére.
+
+	A végén szerepeljen, hogy a fejlesztés tudatosan MI-támogatott módon történik: az MI használható tervezéshez, implementációhoz, teszteléshez és dokumentációhoz, de a fejlesztőnek minden MI által generált javaslatot meg kell értenie, ellenőriznie és vállalnia kell, valamint rövid MI-használati naplót kell vezetnie.
+
+	Az első dokumentációs lépésként javasolj egy README-t, amely tartalmazza a problémát, célfelhasználókat, termelői folyamatot, konkurenciaelemzést, első MVP-t, out-of-scope elemeket, adatmodellt, MI-képességet és annak mérési tervét.
+
+	A végeredmény legyen összefüggő, szakdolgozati témaleírás jellegű szöveg, ne pontokba szedett technikai specifikáció. Maradjon tömör, de a fontos szakmai döntéseket és indoklásokat tartalmazza. Ne találj ki a megadott koncepciótól eltérő fő funkciókat.
+- MI-javaslat röviden: Készüljön első körben egy részletes README a konkurenciaelemzés, use case-ek, rendelési állapotgép, a problémafelvetéssel, célfelhasználókkal, termelői folyamatokkal, MVP-tervvel, out-of-scope elemekkel, adatmodellel, MI-képességgel és mérési tervvel.
+- Ellenőrzés: A README elkészülte után tartalmi ellenőrzés történt, hogy minden kért fejezet szerepel-e.
+- Saját döntés: A javaslat elfogadása, további apró változtatásokkal.
+- Eredmény: Létrejött az induló README.
+- Megjegyzés: A további MI-használatot ugyanebben a naplóban, azonos szerkezetben kell vezetni.
