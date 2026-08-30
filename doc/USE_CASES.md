@@ -1,7 +1,6 @@
-
 # Use case-ek
 
-## 1 Szereplők
+## 1. Szereplők
 
 - Vendég felhasználó
 - Regisztrált vásárló
@@ -9,7 +8,7 @@
 - Adminisztrátor
 - Rendszer
 
-## 2 Fő üzleti use case-ek
+## 2. Fő üzleti use case-ek
 
 ### UC-01: Katalógus böngészése
 
@@ -91,7 +90,7 @@
 - Szereplő: regisztrált vásárló
 - Cél: készletkorlátos kosárjavaslat
 
-## 3 Rendszer szintű use case-ek
+## 3. Rendszer szintű use case-ek
 
 ### UC-17: Jogosultságkezelés
 
