@@ -60,3 +60,15 @@
 - Saját döntés: A javaslat elfogadása, további apró változtatásokkal.
 - Eredmény: Létrejött az induló README.
 - Megjegyzés: A további MI-használatot ugyanebben a naplóban, azonos szerkezetben kell vezetni.
+
+## Bejegyzés 002
+
+- Dátum: 2026-08-30
+- Feladat / terület: Epic Issue létrehozás
+- Prompt: 
+- MI-javaslat röviden: 
+- Ellenőrzés: 
+- Saját döntés: 
+- Eredmény: 
+- Megjegyzés:
+
