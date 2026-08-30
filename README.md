@@ -36,12 +36,13 @@ A rendszer nem általános webshop logikára épül, hanem termelői működésr
 
 ## 4. Konkurenciaelemzés (kiindulópont)
 
-Piackutatási irányként az Open Food Network és a Local Line működése releváns. A fő tanulság:
+Az Open Food Network egy olyan online platform, amely helyi élelmiszer-termelőket, vásárlókat és közösségeket kapcsol össze. A termelők saját termékeket kínálhatnak, a vásárlók pedig ezeket egy online felületen keresztül rendelhetik meg. A rendszer támogatja a termékkatalógus, a rendelések és az értékesítési folyamat kezelését.
 
-- a katalógus önmagában kevés,
-- a valós üzleti értéket a készletkezelés, rendelési határidő, átvétel vagy kiszállítás, és a termelői teljesítés adja.
+A Local Line szintén a helyi termelők értékesítését segítő online rendszer, amely nagyobb hangsúlyt fektet a termelői üzleti folyamatokra. Lehetővé teszi a termékek és készletek kezelését, a rendelések fogadását, valamint az átvételhez és kiszállításhoz kapcsolódó folyamatok szervezését.
 
-Ennek megfelelően a saját rendszer fókusza a magyar kis termelői folyamatokra hangolt működés és a készletkorlátos rendelési logika.
+A két rendszer alapján látható, hogy egy ilyen platformnál nem elegendő egy egyszerű termékkatalógus. Fontos a készlet pontos kezelése, a rendelési határidők, valamint a rendelések teljesítésének nyomon követése is.
+
+A saját rendszer ezekből a megoldásokból kiindulva elsősorban a magyar kis termelők egyszerűbb működésére, valamint a készletkorlátos rendelések kezelésére helyezi a hangsúlyt.
 
 ## 5. Technológiai és biztonsági elvek
 
