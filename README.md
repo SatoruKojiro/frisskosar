@@ -298,35 +298,25 @@ Az első kiadásba nem tartozik bele:
 
 ## 10. MI-képesség
 
-A rendszer kiemelt, termékmaghoz kötött MI-funkciója egy személyre szabott heti zöldségkosár-ajánló.
+A projekt fejlesztése tudatosan MI-támogatott folyamatban történik. Az MI-eszközök a fejlesztés több szakaszában is használhatók, például a rendszer megtervezésében, implementációjában, hibakeresésében, tesztelésében és dokumentációjában.
 
-Az ajánló figyelembe veszi:
-
-- háztartásméret,
-- költségkeret,
-- kedvelt termékek,
-- étrendi és allergén korlátozások,
-- aktuális szezonális készlet.
-
-Az MI magyarázatot vagy receptötletet adhat, de az ár-, készlet- és allergénkorlátok ellenőrzését hagyományos üzleti logika végzi.
+Az MI használata azonban nem helyettesíti a fejlesztői döntéshozatalt. Minden MI által készített vagy javasolt megoldást a fejlesztőnek meg kell értenie, ellenőriznie és szükség esetén módosítania kell. A projektben alkalmazott MI-használatot rövid naplóban kell dokumentálni, amelyből követhető, hogy mire, milyen feladatra és milyen eredménnyel került sor MI-eszköz használatára.
 
 ## 11. MI-képesség mérési terve
 
 Javasolt mérőszámok:
 
-- ajánlott kosár elfogadási arány,
-- ajánlás utáni kosármódosítások száma,
-- rendelésleadási konverzió ajánlás után,
-- készlethez illeszkedő ajánlott tételek aránya,
-- allergén- vagy szabályszegés előfordulása,
-- rövid elégedettségi visszajelzés pontszáma.
+- MI segítségével megoldott fejlesztési feladatok száma,
+- MI által generált javaslatok elfogadása/elutasítása,
+- MI által generált megoldások módosítása vagy javítása,
+- MI által okozott hibák vagy hibás javaslatok száma,
 
 Értékelési keret:
 
-- ajánlott és tényleges kosár összevetése,
-- döntési idő csökkenésének mérése,
-- szabálysértés nélküli ajánlások aránya,
-- rendelési értékre és pazarláscsökkentésre gyakorolt hatás elemzése.
+- mely fejlesztési feladatoknál volt az MI valóban hasznos,
+- mely feladatoknál volt szükség jelentős emberi korrekcióra,
+- mennyire volt megbízható az MI által generált kód és dokumentáció,
+- milyen típusú hibákat vagy problémákat okozott az MI használata.
 
 ## 12. Tervezett adatmodell összefoglaló
 
