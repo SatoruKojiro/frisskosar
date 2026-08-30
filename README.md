@@ -9,19 +9,19 @@ Ez a dokumentum az első MVP tartalmához tartozó, már elkészült anyagokat f
 - rendelési állapotgép,
 - adatmodell.
 
-## 0. Probléma
+## 1. Probléma
 
 A helyi termelői zöldségértékesítés tipikus nehézsége, hogy a készlet gyorsan változik, a szezonális elérhetőség erősen ingadozik, a teljesítés pedig időablakokhoz, átvételi pontokhoz vagy kiszállítási zónákhoz kötött.
 
 Egy általános webshop modell ezeket csak részben kezeli. A cél ezért egy olyan rendszer, amelyben a készletkorlátos rendelés, a határidők, a helyettesítések és a termelői teljesítési folyamat a termékmag része.
 
-## 1. Célfelhasználók
+## 2. Célfelhasználók
 
 - Vásárlók, akik helyi termelőtől szeretnének zöldséget rendelni.
 - Termelők vagy termelői közösség üzemeltetői, akik a készletet, a rendelések állapotát és a teljesítést kezelik.
 - Adminisztrátorok, akik a katalógust, a logisztikai paramétereket és a rendelési folyamatot felügyelik.
 
-## 2. Termelői folyamat és domain sajátosságok
+## 3. Termelői folyamat és domain sajátosságok
 
 A rendszer nem általános webshop logikára épül, hanem termelői működésre szabott:
 
@@ -34,7 +34,7 @@ A rendszer nem általános webshop logikára épül, hanem termelői működésr
 - komissiózási lista,
 - teljes rendelési állapotgép.
 
-## 3. Konkurenciaelemzés (kiindulópont)
+## 4. Konkurenciaelemzés (kiindulópont)
 
 Piackutatási irányként az Open Food Network és a Local Line működése releváns. A fő tanulság:
 
@@ -43,55 +43,7 @@ Piackutatási irányként az Open Food Network és a Local Line működése rele
 
 Ennek megfelelően a saját rendszer fókusza a magyar kis termelői folyamatokra hangolt működés és a készletkorlátos rendelési logika.
 
-## 6. Adatmodell
-
-### 6.1 Fő gyűjtemények
-
-- `users`
-- `products`
-- `inventorySnapshots`
-- `orders`
-- `orderItems`
-- `orderEvents`
-- `reviews`
-- `pickupPoints`
-- `deliveryZones`
-- `timeSlots`
-- `substitutions`
-- `recommendationProfiles`
-
-### 6.2 Fő kapcsolatok
-
-- Egy `user` több `order` rekordhoz kapcsolódhat.
-- Egy `order` több `orderItem` és több `orderEvent` rekordot tartalmaz.
-- Egy `product` több `inventorySnapshot` és `review` rekordhoz kapcsolódhat.
-- Egy `order` kapcsolódhat `pickupPoint`, `deliveryZone` és `timeSlot` rekordokhoz.
-- Egy `orderItem` opcionálisan `substitution` rekordokhoz kötődhet.
-
-### 6.3 Adatmodell diagram
-
-```mermaid
-erDiagram
-    USERS ||--o{ ORDERS : places
-    USERS ||--o{ REVIEWS : writes
-    USERS ||--|| RECOMMENDATION_PROFILES : has
-
-    ORDERS ||--|{ ORDER_ITEMS : contains
-    ORDERS ||--o{ ORDER_EVENTS : logs
-    ORDERS }o--|| PICKUP_POINTS : pickup_at
-    ORDERS }o--|| DELIVERY_ZONES : delivered_to
-    ORDERS }o--|| TIME_SLOTS : scheduled_in
-
-    PRODUCTS ||--o{ ORDER_ITEMS : referenced_by
-    PRODUCTS ||--o{ INVENTORY_SNAPSHOTS : tracked_in
-    PRODUCTS ||--o{ REVIEWS : receives
-
-    ORDER_ITEMS ||--o{ SUBSTITUTIONS : may_have
-    SUBSTITUTIONS }o--|| PRODUCTS : substitute_product
-    SUBSTITUTIONS }o--|| PRODUCTS : original_product
-```
-
-## 7. Technológiai és biztonsági elvek
+## 5. Technológiai és biztonsági elvek
 
 - Frontend: Angular.
 - Hitelesítés: Firebase Auth.
@@ -101,7 +53,7 @@ erDiagram
 - Üzleti műveletek: backend oldali (Cloud Functions vagy Cloud Run) hitelesített tranzakciók.
 - Védelem: szerepkör-alapú Security Rules, Storage-korlátok, App Check.
 
-## 8. Első MVP
+## 6. Első MVP
 
 Az első verzió egyetlen termelőre vagy közösen kezelt termelői kínálatra épül.
 
@@ -115,7 +67,7 @@ MVP fókusz:
 - rendelési státuszok,
 - alap értesítések.
 
-## 9. Out-of-scope elemek
+## 7. Out-of-scope elemek
 
 Az első kiadásba nem tartozik bele:
 
@@ -125,13 +77,13 @@ Az első kiadásba nem tartozik bele:
 - valós idejű kereslet-előrejelzés történeti adatok nélkül,
 - önálló chatbot jellegű MI-funkció, amely nincs a vásárlási folyamatba ágyazva.
 
-## 10. MI-képesség
+## 8. MI-képesség
 
 A projekt fejlesztése tudatosan MI-támogatott folyamatban történik. Az MI-eszközök a fejlesztés több szakaszában is használhatók, például a rendszer megtervezésében, implementációjában, hibakeresésében, tesztelésében és dokumentációjában.
 
 Az MI használata azonban nem helyettesíti a fejlesztői döntéshozatalt. Minden MI által készített vagy javasolt megoldást a fejlesztőnek meg kell értenie, ellenőriznie és szükség esetén módosítania kell. A projektben alkalmazott MI-használatot rövid naplóban kell dokumentálni, amelyből követhető, hogy mire, milyen feladatra és milyen eredménnyel került sor MI-eszköz használatára.
 
-## 11. MI-képesség mérési terve
+## 9. MI-képesség mérési terve
 
 Javasolt mérőszámok:
 
@@ -147,7 +99,7 @@ Javasolt mérőszámok:
 - mennyire volt megbízható az MI által generált kód és dokumentáció,
 - milyen típusú hibákat vagy problémákat okozott az MI használata.
 
-## 12. Tervezett adatmodell összefoglaló
+## 10. Tervezett adatmodell összefoglaló
 
 Az adatmodell Firestore-központú, de a rendelés és készletfoglalás üzleti műveletei backend oldalon futnak tranzakcióban.
 
