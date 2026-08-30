@@ -65,10 +65,9 @@
 
 - Dátum: 2026-08-30
 - Feladat / terület: Epic Issue létrehozás
-- Prompt: 
-- MI-javaslat röviden: 
-- Ellenőrzés: 
-- Saját döntés: 
-- Eredmény: 
-- Megjegyzés:
-
+- Prompt: „Készíts egy részletes Epic issue leírást a Frisskosár projekthez ‘Epic 1: Platform alapok’ címmel. Tartalmazza: cél, üzleti érték, scope (01..05; már létező issuek- tartalmához igazítsd), nem scope, epic szintű elfogadási kritériumok, függőségek, kockázatok és Definition of Done. Vedd példának az README.md-t és a doc mappát.” Itt volt csatolva egy kép a létrehozott al issue-ról, és tartalmukról.
+- MI-javaslat röviden: Az MI strukturált Epic leírást javasolt, amely külön bontja a célt, üzleti értéket, scope-ot és az elfogadási kritériumokat. Kiemelte a backend tranzakciós logika, jogosultságkezelés és tesztelés fontosságát. A javaslat DoD részt is adott, hogy egyértelmű legyen a lezárási feltétel.
+- Ellenőrzés: A létrehozott issue-kal, amik az Epic-en belül van összehasonlítottam a kapott eredménnyel.
+- Saját döntés: A javaslatot elfogadtam, kisebb változtatásokkal.
+- Eredmény: Létrejött az Epic 1 issue részletes, egységes szerkezetű leírással; a scope és az elfogadási feltételek egyértelműen rögzítve lettek a megvalósításhoz.
+- Megjegyzés: Az első Epic-et fogom sablonként venni a továbbiakban.
