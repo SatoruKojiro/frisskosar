@@ -3,6 +3,7 @@
 ## Bejegyzés sablon
 
 - Dátum:
+- Feladat / terület:
 - Prompt:
 - MI-javaslat röviden:
 - Ellenőrzés:
@@ -13,6 +14,7 @@
 ## Bejegyzés 001
 
 - Dátum: 2026-08-29
+- Feladat / terület: Projekttervezés és dokumentáció
 - Prompt: Az alábbi szöveg alapján készíts egy tömör, de szakmailag megalapozott MVP-összefoglalót egy szakdolgozati témához.
 
 	A cél egy helyi termelői zöldségrendeléseket támogató webalkalmazás bemutatása. Ne egyszerű általános webshopként kezeld, hanem emeld ki azokat a termelői sajátosságokat, amelyek mérnöki és szakdolgozati szempontból mélységet adnak a rendszernek.
@@ -54,7 +56,7 @@
 
 	A végeredmény legyen összefüggő, szakdolgozati témaleírás jellegű szöveg, ne pontokba szedett technikai specifikáció. Maradjon tömör, de a fontos szakmai döntéseket és indoklásokat tartalmazza. Ne találj ki a megadott koncepciótól eltérő fő funkciókat.
 - MI-javaslat röviden: Készüljön első körben egy részletes README a konkurenciaelemzés, use case-ek, rendelési állapotgép, a problémafelvetéssel, célfelhasználókkal, termelői folyamatokkal, MVP-tervvel, out-of-scope elemekkel, adatmodellel, MI-képességgel és mérési tervvel.
-- Ellenőrzés: A README elkészülte után tartalmi ellenőrzés történt, hogy minden kért fejezet szerepel-e.
+- Ellenőrzés: A README elkészülte után tartalmi ellenőrzés történt, hogy minden kért fejezet szerepel-e, ezenfelül tovább bontom külön dokumentációs helyre az első MVP-hez fontos részeket, elválasztva a README-től.
 - Saját döntés: A javaslat elfogadása, további apró változtatásokkal.
 - Eredmény: Létrejött az induló README.
 - Megjegyzés: A további MI-használatot ugyanebben a naplóban, azonos szerkezetben kell vezetni.
