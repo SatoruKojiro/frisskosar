@@ -2,11 +2,11 @@
 
 ## 1. Szereplők
 
-- Vendég felhasználó
-- Regisztrált vásárló
-- Termelő / termelői operátor
-- Adminisztrátor
-- Rendszer
+- Vendég felhasználó: Regisztráció nélkül böngészi a termékeket és azok adatait.
+- Regisztrált vásárló: Termékeket rendel, rendeléseit kezeli és értékeléseket ír.
+- Termelő / termelői operátor: Kezeli a termékeket, készletet és a beérkezett rendeléseket.
+- Adminisztrátor: A rendszer működését, felhasználókat és logisztikai beállításokat kezeli.
+- Rendszer: Automatikusan végrehajtja a háttérben szükséges ellenőrzéseket és műveleteket.
 
 ## 2. Fő üzleti use case-ek
 
