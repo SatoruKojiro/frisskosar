@@ -57,7 +57,7 @@
 	A végeredmény legyen összefüggő, szakdolgozati témaleírás jellegű szöveg, ne pontokba szedett technikai specifikáció. Maradjon tömör, de a fontos szakmai döntéseket és indoklásokat tartalmazza. Ne találj ki a megadott koncepciótól eltérő fő funkciókat.
 - MI-javaslat röviden: Készüljön első körben egy részletes README a konkurenciaelemzés, use case-ek, rendelési állapotgép, a problémafelvetéssel, célfelhasználókkal, termelői folyamatokkal, MVP-tervvel, out-of-scope elemekkel, adatmodellel, MI-képességgel és mérési tervvel.
 - Ellenőrzés: A README elkészülte után tartalmi ellenőrzés történt, hogy minden kért fejezet szerepel-e, ezenfelül tovább bontom külön dokumentációs helyre az első MVP-hez fontos részeket, elválasztva a README-től.
-- Saját döntés: A javaslat elfogadása, további apró változtatásokkal.
+- Saját döntés: A javaslat elfogadása, további enyhébb részletes változtatásokkal.
 - Eredmény: Létrejött az induló README.
 - Megjegyzés: A további MI-használatot ugyanebben a naplóban, azonos szerkezetben kell vezetni.
 
@@ -68,6 +68,6 @@
 - Prompt: „Készíts egy részletes Epic issue leírást a Frisskosár projekthez ‘Epic 1: Platform alapok’ címmel. Tartalmazza: cél, üzleti érték, scope (01..05; már létező issuek- tartalmához igazítsd), nem scope, epic szintű elfogadási kritériumok, függőségek, kockázatok és Definition of Done. Vedd példának az README.md-t és a doc mappát.” Itt volt csatolva egy kép a létrehozott al issue-ról, és tartalmukról.
 - MI-javaslat röviden: Az MI strukturált Epic leírást javasolt, amely külön bontja a célt, üzleti értéket, scope-ot és az elfogadási kritériumokat. Kiemelte a backend tranzakciós logika, jogosultságkezelés és tesztelés fontosságát. A javaslat DoD részt is adott, hogy egyértelmű legyen a lezárási feltétel.
 - Ellenőrzés: A létrehozott issue-kal, amik az Epic-en belül van összehasonlítottam a kapott eredménnyel.
-- Saját döntés: A javaslatot elfogadtam, kisebb változtatásokkal.
-- Eredmény: Létrejött az Epic 1 issue részletes, egységes szerkezetű leírással; a scope és az elfogadási feltételek egyértelműen rögzítve lettek a megvalósításhoz.
-- Megjegyzés: Az első Epic-et fogom sablonként venni a továbbiakban.
+- Saját döntés: El utasítva részletes áttekintés után, nem megfelelő MVP célkitűzés.
+- Eredmény: Az egész Epic és a hozzá tartozó issue-k teljes kézi átírása, és annak további sablonként használat a jövőben. 
+- Megjegyzés: Beláttam hogy az MI nem ugyan arra gondolt most mint én.
