@@ -2,18 +2,18 @@
 
 ## 1. Fő gyűjtemények
 
-- `users`
-- `products`
-- `inventorySnapshots`
-- `orders`
-- `orderItems`
-- `orderEvents`
-- `reviews`
-- `pickupPoints`
-- `deliveryZones`
-- `timeSlots`
-- `substitutions`
-- `recommendationProfiles`
+- `users` – A rendszerben regisztrált vásárlók és termelők alapvető adatait tárolja.
+- `products` – Az értékesített termékek adatait, például nevét, árát és leírását tartalmazza.
+- `inventorySnapshots` – A termékek készletének időbeli állapotait és változásait rögzíti.
+- `orders` – A vásárlók által leadott rendelések fő adatait és aktuális állapotát tárolja.
+- `orderItems` – Egy rendelésen belül szereplő termékeket, mennyiségeket és árakat tartalmazza.
+- `orderEvents` – A rendelésekhez kapcsolódó eseményeket és állapotváltozásokat naplózza.
+- `reviews` – A vásárlók által a termékekhez írt értékeléseket és véleményeket tárolja.
+- `pickupPoints` – A személyes átvételhez használható átvételi pontok adatait tartalmazza.
+- `deliveryZones` – A kiszállítási területeket és az azokhoz kapcsolódó információkat kezeli.
+- `timeSlots` – A rendelés átvételéhez vagy kiszállításához választható időpontokat tárolja.
+- `substitutions` – A nem elérhető termékek helyettesítésére vonatkozó lehetőségeket és döntéseket rögzíti.
+- `recommendationProfiles` – A felhasználók vásárlási szokásai alapján létrehozott ajánlási profilokat tartalmazza.
 
 ## 2. Fő kapcsolatok
 
