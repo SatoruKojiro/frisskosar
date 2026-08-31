@@ -56,17 +56,16 @@ A saját rendszer ezekből a megoldásokból kiindulva elsősorban a magyar kis 
 
 ## 6. Első MVP
 
-Az első verzió egyetlen termelőre vagy közösen kezelt termelői kínálatra épül.
+Az első MVP célja egy olyan működő rendszer létrehozása, amely lefedi a kis termelő és a vásárló közötti teljes alapvető folyamatot, a termékek kezelésétől a rendelés teljesítéséig.
 
 MVP fókusz:
 
-- bejelentkezés és regisztráció,
-- termékkatalógus,
-- kosárkezelés,
-- tranzakciós rendelésleadás,
-- vásárlói és termelői rendeléskezelés,
-- rendelési státuszok,
-- alap értesítések.
+- Célfelhasználók: vendég felhasználó, regisztrált vásárló, termelő/operátor és adminisztrátor szerepkörök.
+- Termelői folyamat: termékek és készlet kezelése, rendelések összekészítése, esetleges helyettesítések kezelése és a rendelés státuszának frissítése.
+- Konkurenciaelemzés: az Open Food Network és a Local Line megoldásainak figyelembevétele, különösen a készlet- és rendeléskezelés területén.
+- Use case-ek: a vásárlást, termelői működést és rendszerbiztonságot lefedő fő üzleti folyamatok megvalósítása.
+- Rendelési állapotgép: a rendelés teljes életciklusának kezelése a leadástól a teljesítésig vagy törlésig.
+- Adatmodell: a felhasználók, termékek, készletek, rendelések, értékelések, átvételi és kiszállítási adatok strukturált kezelése.
 
 ## 7. Out-of-scope elemek
 
@@ -75,32 +74,9 @@ Az első kiadásba nem tartozik bele:
 - többtermelős piactér és termelőnkénti elszámolás,
 - bonyolult számlázási vagy pénzügyi integráció,
 - fejlett logisztikai optimalizálás,
-- valós idejű kereslet-előrejelzés történeti adatok nélkül,
-- önálló chatbot jellegű MI-funkció, amely nincs a vásárlási folyamatba ágyazva.
+- nagy mennyiségű történeti adatot igénylő kereslet-előrejelzés.
 
-## 8. MI-képesség
-
-A projekt fejlesztése tudatosan MI-támogatott folyamatban történik. Az MI-eszközök a fejlesztés több szakaszában is használhatók, például a rendszer megtervezésében, implementációjában, hibakeresésében, tesztelésében és dokumentációjában.
-
-Az MI használata azonban nem helyettesíti a fejlesztői döntéshozatalt. Minden MI által készített vagy javasolt megoldást a fejlesztőnek meg kell értenie, ellenőriznie és szükség esetén módosítania kell. A projektben alkalmazott MI-használatot rövid naplóban kell dokumentálni, amelyből követhető, hogy mire, milyen feladatra és milyen eredménnyel került sor MI-eszköz használatára.
-
-## 9. MI-képesség mérési terve
-
-Javasolt mérőszámok:
-
-- MI segítségével megoldott fejlesztési feladatok száma,
-- MI által generált javaslatok elfogadása/elutasítása,
-- MI által generált megoldások módosítása vagy javítása,
-- MI által okozott hibák vagy hibás javaslatok száma,
-
-Értékelési keret:
-
-- mely fejlesztési feladatoknál volt az MI valóban hasznos,
-- mely feladatoknál volt szükség jelentős emberi korrekcióra,
-- mennyire volt megbízható az MI által generált kód és dokumentáció,
-- milyen típusú hibákat vagy problémákat okozott az MI használata.
-
-## 10. Tervezett adatmodell összefoglaló
+## 8. Tervezett adatmodell összefoglaló
 
 Az adatmodell Firestore-központú, de a rendelés és készletfoglalás üzleti műveletei backend oldalon futnak tranzakcióban.
 
@@ -118,3 +94,25 @@ Fő entitások:
 - timeSlots,
 - substitutions,
 - recommendationProfiles.
+
+## 9. MI-képesség
+
+A projekt fejlesztése tudatosan MI-támogatott folyamatban történik. Az MI-eszközök a fejlesztés több szakaszában is használhatók, például a rendszer megtervezésében, implementációjában, hibakeresésében, tesztelésében és dokumentációjában.
+
+Az MI használata azonban nem helyettesíti a fejlesztői döntéshozatalt. Minden MI által készített vagy javasolt megoldást a fejlesztőnek meg kell értenie, ellenőriznie és szükség esetén módosítania kell. A projektben alkalmazott MI-használatot rövid naplóban kell dokumentálni, amelyből követhető, hogy mire, milyen feladatra és milyen eredménnyel került sor MI-eszköz használatára.
+
+## 10. MI-képesség mérési terve
+
+Javasolt mérőszámok:
+
+- MI segítségével megoldott fejlesztési feladatok száma,
+- MI által generált javaslatok elfogadása/elutasítása,
+- MI által generált megoldások módosítása vagy javítása,
+- MI által okozott hibák vagy hibás javaslatok száma,
+
+Értékelési keret:
+
+- mely fejlesztési feladatoknál volt az MI valóban hasznos,
+- mely feladatoknál volt szükség jelentős emberi korrekcióra,
+- mennyire volt megbízható az MI által generált kód és dokumentáció,
+- milyen típusú hibákat vagy problémákat okozott az MI használata.
