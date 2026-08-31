@@ -2,18 +2,18 @@
 
 ## 1. Fő állapotok
 
-- `draft`
-- `submitted`
-- `inventory_reserved`
-- `confirmed`
-- `processing`
-- `substitution_required`
-- `packed`
-- `ready_for_pickup`
-- `out_for_delivery`
-- `completed`
-- `cancelled`
-- `rejected`
+- `draft` – A rendelés létrehozva, de még nincs véglegesítve.
+- `submitted` – A vásárló leadta a rendelést, amely ellenőrzésre vár.
+- `inventory_reserved` – A rendeléshez szükséges termékek készlete lefoglalásra került.
+- `confirmed` – A rendelés ellenőrzése sikeres, a rendelés visszaigazolva.
+- `processing` – A termelő megkezdte a rendelés összekészítését.
+- `substitution_required` – Egy vagy több termék nem elérhető, ezért helyettesítés szükséges.
+- `packed` – A rendelés összekészítése és csomagolása elkészült.
+- `ready_for_pickup` – A rendelés elkészült és átvehető.
+- `out_for_delivery` – A rendelés kiszállítása folyamatban van.
+- `completed` – A rendelést a vásárló átvette vagy a kiszállítás megtörtént.
+- `cancelled` – A rendelést megszakították vagy törölték.
+- `rejected` – A rendelés nem teljesíthető, például készlethiány vagy hibás adatok miatt.
 
 ## 2. Fő átmenetek
 
