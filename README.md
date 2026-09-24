@@ -1,5 +1,7 @@
 # Helyi termelői zöldségrendelő rendszer - Első MVP összefoglaló
 
+A deployolt verzió: https://frisskosar--afrisskosar.europe-west4.hosted.app
+
 Ez a dokumentum az első MVP tartalmához tartozó, már elkészült anyagokat fogja össze egy helyen:
 
 - célfelhasználók,
