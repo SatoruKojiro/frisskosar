@@ -2,6 +2,21 @@
 
 A deployolt verzió: https://frisskosar--afrisskosar.europe-west4.hosted.app
 
+A helyi futtatáshoz eszközök: 
+- Git
+- Node.js 24
+- npm
+- Firebase CLI
+
+Futtatás:
+
+```
+git clone <repository-url>
+cd frisskosarproject\Frisskosar
+npm install
+npm start
+```
+
 Ez a dokumentum az első MVP tartalmához tartozó, már elkészült anyagokat fogja össze egy helyen:
 
 - célfelhasználók,
