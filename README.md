@@ -6,7 +6,6 @@ A helyi futtatáshoz eszközök:
 - Git
 - Node.js 24
 - npm
-- Firebase CLI
 
 Futtatás:
 
