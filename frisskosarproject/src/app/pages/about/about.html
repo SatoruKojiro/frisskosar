@@ -1,0 +1,78 @@
+<section class="about-section section">
+    <div class="container">
+        <h1>{{ 'about.title' | t }}</h1>
+
+        <div class="about-content">
+            <div class="story-section">
+                <h2>{{ 'about.storyTitle' | t }}</h2>
+                <p>{{ 'about.storyText1' | t }}</p>
+                <p>{{ 'about.storyText2' | t }}</p>
+            </div>
+
+            <div class="values-section">
+                <h2>{{ 'about.valuesTitle' | t }}</h2>
+                <div class="values-grid">
+                    <div class="value-card">
+                        <div class="value-icon">♻️</div>
+                        <h3>{{ 'about.value1Title' | t }}</h3>
+                        <p>{{ 'about.value1Text' | t }}</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">🌱</div>
+                        <h3>{{ 'about.value2Title' | t }}</h3>
+                        <p>{{ 'about.value2Text' | t }}</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">❤️</div>
+                        <h3>{{ 'about.value3Title' | t }}</h3>
+                        <p>{{ 'about.value3Text' | t }}</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">🥬</div>
+                        <h3>{{ 'about.value4Title' | t }}</h3>
+                        <p>{{ 'about.value4Text' | t }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-section">
+                <h2>{{ 'about.contactTitle' | t }}</h2>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <h3>📧 {{ 'about.email' | t }}</h3>
+                        <p><a href="mailto:placeholder@example.com">placeholder@example.com</a></p>
+                    </div>
+                    <div class="contact-item">
+                        <h3>📞 {{ 'about.phone' | t }}</h3>
+                        <p><a href="tel:+36000000000">+36 00 000 0000</a></p>
+                    </div>
+                    <div class="contact-item">
+                        <h3>📍 {{ 'about.address' | t }}</h3>
+                        <p>{{ 'about.addressText' | t }}</p>
+                    </div>
+                    <div class="contact-item">
+                        <h3>🕐 {{ 'about.hours' | t }}</h3>
+                        <p>{{ 'about.hoursText' | t }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-section">
+                <h2>{{ 'about.visitTitle' | t }}</h2>
+                <div class="map-frame">
+                    <iframe
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=20.0783622%2C46.2876715%2C20.0846091%2C46.2926526&amp;layer=mapnik&amp;marker=46.2903099%2C20.0816916"
+                        [title]="'about.mapTitle' | t"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <p class="map-attribution">
+                    <a href="https://www.openstreetmap.org/?mlat=46.2903099&amp;mlon=20.0816916#map=17/46.2903099/20.0816916" target="_blank" rel="noopener noreferrer">
+                        {{ 'about.openMap' | t }}
+                    </a>
+                    <span> | © OpenStreetMap contributors</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>

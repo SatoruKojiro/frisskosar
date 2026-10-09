@@ -1,0 +1,129 @@
+<section class="reviews-section section">
+  <div class="container">
+    <div class="reviews-header">
+      <h1>{{ 'reviews.title' | t }}</h1>
+      <p class="section-subtitle">{{ 'reviews.subtitle' | t }}</p>
+    </div>
+
+    <!-- Not Logged In Notice -->
+    <div *ngIf="!isLoggedIn()" class="login-notice card">
+      <p>👤 {{ 'reviews.loginNotice' | t }}</p>
+    </div>
+
+    <div class="reviews-container">
+      <!-- Sidebar: Rating Summary -->
+      <aside class="rating-summary card">
+        <h2>{{ 'reviews.overallRating' | t }}</h2>
+        
+        <div class="average-rating">
+          <div class="rating-number">{{ getAverageRating() }}</div>
+          <div class="rating-stars">
+            <span *ngFor="let star of getRatingStars(Math.round(getAverageRating()))">{{ star }}</span>
+          </div>
+          <p class="rating-count">{{ 'reviews.basedOn' | t:{ count: ratedReviews().length } }}</p>
+        </div>
+
+        <div class="rating-breakdown">
+          <div *ngFor="let rating of [5, 4, 3, 2, 1]" class="rating-bar">
+            <label>{{ rating }}★</label>
+            <div class="bar">
+              <div class="filled" [style.width.%]="getRatingPercentage(rating)"></div>
+            </div>
+            <span class="percentage">{{ getRatingPercentage(rating) }}%</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content: Reviews -->
+      <div class="reviews-main">
+        <!-- Add Review Section (Only for Logged In) -->
+        <div *ngIf="isLoggedIn() && !showAddReviewForm()" class="add-review-prompt card">
+          <h3>{{ 'reviews.shareTitle' | t }}</h3>
+          <p>{{ 'reviews.shareText' | t }}</p>
+          <button (click)="toggleAddReviewForm()" class="btn btn-primary">
+            ✍️ {{ 'reviews.writeReview' | t }}
+          </button>
+        </div>
+
+        <!-- Add Review Form -->
+        <div *ngIf="isLoggedIn() && showAddReviewForm()" class="add-review-form card">
+          <h3>{{ 'reviews.formTitle' | t }}</h3>
+          <form (ngSubmit)="submitReview()">
+            <div class="form-group">
+              <label for="name">{{ 'reviews.yourName' | t }}</label>
+              <input 
+                type="text"
+                id="name"
+                disabled
+                [value]="currentUser()?.name || 'Your name'"
+                [placeholder]="'reviews.yourName' | t">
+            </div>
+
+            <div class="form-group">
+              <label for="rating">{{ 'reviews.rating' | t }}</label>
+              <select [(ngModel)]="newReview().rating" name="rating" id="rating" required>
+                <option [value]="5">⭐⭐⭐⭐⭐ - {{ 'reviews.rating5' | t }}</option>
+                <option [value]="4">⭐⭐⭐⭐ - {{ 'reviews.rating4' | t }}</option>
+                <option [value]="3">⭐⭐⭐ - {{ 'reviews.rating3' | t }}</option>
+                <option [value]="2">⭐⭐ - {{ 'reviews.rating2' | t }}</option>
+                <option [value]="1">⭐ - {{ 'reviews.rating1' | t }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="title">{{ 'reviews.reviewTitle' | t }}</label>
+              <input 
+                type="text" 
+                id="title"
+                [(ngModel)]="newReview().title"
+                name="title"
+                [placeholder]="'reviews.reviewTitlePlaceholder' | t"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="comment">{{ 'reviews.yourReview' | t }}</label>
+              <textarea 
+                id="comment"
+                [(ngModel)]="newReview().comment"
+                name="comment"
+                [placeholder]="'reviews.yourReviewPlaceholder' | t"
+                rows="5"
+                required></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">{{ 'reviews.submit' | t }}</button>
+              <button type="button" (click)="cancelReview()" class="btn btn-secondary">{{ 'reviews.cancel' | t }}</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Reviews List -->
+        <div class="reviews-list">
+          <div *ngIf="reviews().length === 0" class="no-reviews">
+            <p>{{ 'reviews.none' | t }}</p>
+          </div>
+
+          <article *ngFor="let review of reviews()" class="review-card card">
+            <div class="review-header">
+              <div class="review-info">
+                <h4>{{ review.title }}</h4>
+                <div class="review-meta">
+                  <span class="author">{{ 'reviews.by' | t }} {{ review.author }}</span>
+                  <span class="date">{{ review.date }}</span>
+                  <span *ngIf="review.status === 'approved'" class="verified-badge">✓ {{ 'reviews.verified' | t }}</span>
+                  <span *ngIf="review.status !== 'approved'" class="review-status-badge">{{ ('status.' + review.status) | t }}</span>
+                </div>
+              </div>
+              <div class="review-rating">
+                <span *ngFor="let star of getRatingStars(review.rating)" class="star">{{ star }}</span>
+              </div>
+            </div>
+            <p class="review-comment">{{ review.comment }}</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

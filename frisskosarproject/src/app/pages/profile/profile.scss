@@ -1,0 +1,240 @@
+.profile-section {
+    background-color: white;
+    padding: 4rem 2rem;
+    min-height: 60vh;
+}
+
+.profile-section h1 {
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--farm-dark-green);
+}
+
+.profile-content {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.profile-card {
+    padding: 2rem;
+    border: 1px solid var(--farm-light-beige);
+}
+
+.profile-card h2 {
+    color: var(--farm-dark-green);
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--farm-light-beige);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.info-item label {
+    display: block;
+    font-weight: 600;
+    color: var(--farm-dark-green);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.info-item p {
+    color: var(--farm-text-dark);
+    margin: 0;
+}
+
+.profile-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--farm-light-brown);
+    border-radius: 0.5rem;
+    font: inherit;
+    color: var(--farm-text-dark);
+    background-color: white;
+}
+
+.profile-input:focus {
+    outline: none;
+    border-color: var(--farm-fresh-green);
+    box-shadow: 0 0 0 3px rgba(107, 165, 71, 0.1);
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.compact-message {
+    margin-bottom: 1rem;
+}
+
+.notification-error {
+    margin: 0.75rem 0 0;
+    color: #b42318;
+    font-size: 0.9rem;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.order-item {
+    border: 1px solid var(--farm-light-beige);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: var(--farm-warm-beige);
+}
+
+.order-header {
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    border-bottom: 1px solid var(--farm-light-beige);
+}
+
+.order-id {
+    font-weight: 600;
+    color: var(--farm-dark-green);
+}
+
+.order-date {
+    color: var(--farm-text-light);
+    font-size: 0.9rem;
+}
+
+.order-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.order-status.status-pending {
+    background-color: #fef08a;
+    color: #854d0e;
+}
+
+.order-status.status-processing {
+    background-color: #bfdbfe;
+    color: #1e3a8a;
+}
+
+.order-status.status-completed {
+    background-color: #bbf7d0;
+    color: #065f46;
+}
+
+.order-status.status-cancelled {
+    background-color: #fecaca;
+    color: #991b1b;
+}
+
+.order-body {
+    padding: 1rem;
+}
+
+.order-products {
+    margin-bottom: 1rem;
+}
+
+.product-line {
+    margin: 0.5rem 0;
+    color: var(--farm-text-dark);
+}
+
+.order-total {
+    text-align: right;
+    padding-top: 1rem;
+    border-top: 1px solid var(--farm-light-beige);
+    color: var(--farm-fresh-green);
+    font-size: 1.1rem;
+}
+
+.no-orders {
+    text-align: center;
+    padding: 2rem;
+    color: var(--farm-text-light);
+}
+
+.no-orders a {
+    color: var(--farm-fresh-green);
+}
+
+.btn {
+    margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+    .profile-section {
+        padding: 2rem 1rem;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+}
+
+.status-timeline {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--farm-light-beige);
+}
+
+.timeline-step {
+    display: grid;
+    grid-template-columns: 0.6rem 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--farm-text-dark);
+    font-size: 0.85rem;
+}
+
+.timeline-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--orange);
+}
+
+.timeline-step time {
+    color: var(--farm-text-light);
+    font-size: 0.75rem;
+}
+
+.notification-list { display: grid; gap: 0.65rem; }
+
+.notification-item {
+    display: grid;
+    grid-template-columns: 0.55rem 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem;
+    border: 1px solid var(--farm-light-beige);
+    background: var(--farm-warm-beige);
+}
+
+.notification-item p { margin: 0; color: var(--farm-text-dark); font-size: 0.9rem; }
+.notification-item time { color: var(--farm-text-light); font-size: 0.75rem; }
+.notification-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--orange); }

@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "afrisskosar"
+  },
+  "targets": {},
+  "etags": {
+    "afrisskosar": {
+      "extensionInstances": {
+        "firestore-send-email-9zgo": "387dec4893c30969cd2380d4eb920ea66042ce4718cdd9114b600cf7c2ff7be5"
+      }
+    }
+  }
+}

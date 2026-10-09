@@ -1,0 +1,127 @@
+<section class="profile-section section">
+    <div class="container">
+        <h1>{{ 'profile.title' | t }}</h1>
+
+        <div class="profile-content">
+            <!-- User Information -->
+            <div class="profile-card card">
+                <h2>{{ 'profile.accountInfo' | t }}</h2>
+
+                <div *ngIf="profileError()" class="message-box error-message compact-message">
+                    <span class="message-icon">❌</span>
+                    <p>{{ profileError() | t }}</p>
+                </div>
+
+                <div *ngIf="profileSuccess()" class="message-box success-message compact-message">
+                    <span class="message-icon">✅</span>
+                    <p>{{ profileSuccess() | t }}</p>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>{{ 'profile.name' | t }}</label>
+                        <p *ngIf="!isEditing()">{{ currentUser()?.name || ('profile.na' | t) }}</p>
+                        <input *ngIf="isEditing()"
+                               type="text"
+                               [(ngModel)]="profileName"
+                               [disabled]="isSavingProfile()"
+                               class="profile-input"
+                               placeholder="{{ 'profile.name' | t }}">
+                    </div>
+                    <div class="info-item">
+                        <label>{{ 'profile.email' | t }}</label>
+                        <p>{{ currentUser()?.email || ('profile.na' | t) }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>{{ 'profile.accountType' | t }}</label>
+                        <p>{{ currentUser()?.isAdmin ? ('profile.admin' | t) : (currentUser()?.isProductowner ? ('profile.productowner' | t) : ('profile.customer' | t)) }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>{{ 'profile.memberSince' | t }}</label>
+                        <p>{{ memberSinceDate() ? (memberSinceDate() | date:'MMM dd, yyyy') : ('profile.na' | t) }}</p>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button *ngIf="!isEditing()" class="btn btn-secondary" type="button" (click)="startEditing()">
+                        {{ 'profile.edit' | t }}
+                    </button>
+
+                    <ng-container *ngIf="isEditing()">
+                        <button class="btn btn-primary" type="button" (click)="saveProfile()" [disabled]="isSavingProfile()">
+                            {{ isSavingProfile() ? ('profile.saving' | t) : ('profile.save' | t) }}
+                        </button>
+                        <button class="btn btn-secondary" type="button" (click)="cancelEditing()" [disabled]="isSavingProfile()">
+                            {{ 'profile.cancel' | t }}
+                        </button>
+                    </ng-container>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn btn-secondary" type="button" (click)="enablePushNotifications()"
+                            [disabled]="isEnablingNotifications() || notificationsEnabled()">
+                        {{ notificationsEnabled() ? ('profile.notificationsEnabled' | t) :
+                           (isEnablingNotifications() ? ('profile.notificationsEnabling' | t) : ('profile.enableNotifications' | t)) }}
+                    </button>
+                </div>
+                <p *ngIf="notificationError()" class="notification-error">{{ notificationError() | t }}</p>
+            </div>
+
+            <!-- Order History -->
+            <div class="profile-card card">
+                <h2>{{ 'profile.orderHistory' | t }}</h2>
+                
+                <p *ngIf="isLoadingOrders()" class="loading-text">{{ 'profile.loadingOrders' | t }}</p>
+
+                <div *ngIf="!isLoadingOrders() && orders().length > 0" class="orders-list">
+                    <div *ngFor="let order of orders()" class="order-item">
+                        <div class="order-header">
+                            <span class="order-id">{{ 'profile.order' | t }} #{{ order.id?.substring(0, 8) || ('profile.na' | t) }}</span>
+                            <span class="order-date">{{ order.createdAt | date:'MMM dd, yyyy' }}</span>
+                            <span 
+                                class="order-status" 
+                                [style.backgroundColor]="getStatusColor(order.status)"
+                                [style.color]="'white'">
+                                {{ ('status.' + order.status) | t }}
+                            </span>
+                        </div>
+                        <div class="order-body">
+                            <div class="order-products">
+                                <div class="products-header">
+                                    <strong>{{ 'profile.products' | t }}:</strong>
+                                </div>
+                                <p *ngFor="let item of order.items" class="product-line">
+                                    {{ item.productName }} × {{ item.quantity }} = {{ (item.price * item.quantity) | currency:'HUF':'symbol-narrow':'1.0-0' }}
+                                </p>
+                            </div>
+                            <div class="order-total">
+                                <strong>{{ 'cart.total' | t }}: {{ order.totalPrice | currency:'HUF':'symbol-narrow':'1.0-0' }}</strong>
+                            </div>
+                            <div class="status-timeline" *ngIf="order.statusHistory?.length">
+                                <div class="timeline-step" *ngFor="let event of order.statusHistory">
+                                    <span class="timeline-dot"></span>
+                                    <span>{{ ('status.' + event.status) | t }}</span>
+                                    <time>{{ event.at | date:'short' }}</time>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="!isLoadingOrders() && orders().length === 0" class="no-orders">
+                    <p>{{ 'profile.noOrders' | t }} <a routerLink="/products">{{ 'cart.continueShopping' | t }}</a></p>
+                </div>
+            </div>
+
+            <div class="profile-card card" *ngIf="notifications().length > 0">
+                <h2>{{ 'profile.notifications' | t }}</h2>
+                <div class="notification-list">
+                    <div class="notification-item" *ngFor="let notification of notifications()">
+                        <span class="notification-dot"></span>
+                        <p>{{ 'profile.order' | t }} #{{ notification.orderId?.substring(0, 8) }}:
+                            {{ ('status.' + notification.status) | t }}</p>
+                        <time>{{ notification.at | date:'short' }}</time>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

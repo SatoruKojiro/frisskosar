@@ -1,0 +1,112 @@
+<section class="auth-section section">
+    <div class="auth-container">
+        <div class="auth-box card">
+            <div class="auth-header">
+                <h1>{{ 'auth.joinTitle' | t }}</h1>
+                <p>{{ 'auth.joinSubtitle' | t }}</p>
+            </div>
+
+            <!-- Error Message -->
+            <div *ngIf="errorMessage()" class="message-box error-message">
+                <span class="message-icon">❌</span>
+                <p>{{ errorMessage() }}</p>
+            </div>
+
+            <!-- Success Message -->
+            <div *ngIf="successMessage()" class="message-box success-message">
+                <span class="message-icon">✅</span>
+                <p>{{ successMessage() }}</p>
+            </div>
+
+            <form (ngSubmit)="handleRegister()" class="auth-form" [class.disabled]="isLoading()">
+                <div class="form-group">
+                    <label for="name">{{ 'auth.fullName' | t }}</label>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        [(ngModel)]="name" 
+                        name="name" 
+                        placeholder="John Doe" 
+                        [disabled]="isLoading()"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">{{ 'auth.email' | t }}</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        [(ngModel)]="email" 
+                        name="email" 
+                        placeholder="you@example.com"
+                        [disabled]="isLoading()"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">{{ 'auth.password' | t }}</label>
+                    <div class="password-field">
+                        <input 
+                            [type]="showPassword ? 'text' : 'password'"
+                            id="password" 
+                            [(ngModel)]="password" 
+                            name="password" 
+                            placeholder="••••••••"
+                            [disabled]="isLoading()"
+                            required>
+                        <button type="button" class="password-toggle" (click)="showPassword = !showPassword" [disabled]="isLoading()">
+                            {{ showPassword ? 'Hide' : 'Show' }}
+                        </button>
+                    </div>
+                    <small>{{ 'auth.passwordHint' | t }}</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">{{ 'auth.confirmPassword' | t }}</label>
+                    <div class="password-field">
+                        <input 
+                            [type]="showConfirmPassword ? 'text' : 'password'"
+                            id="confirm-password" 
+                            [(ngModel)]="confirmPassword" 
+                            name="confirmPassword"
+                            placeholder="••••••••" 
+                            [disabled]="isLoading()"
+                            required>
+                        <button type="button" class="password-toggle" (click)="showConfirmPassword = !showConfirmPassword" [disabled]="isLoading()">
+                            {{ showConfirmPassword ? 'Hide' : 'Show' }}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group checkbox">
+                    <label>
+                        <input 
+                            type="checkbox" 
+                            [(ngModel)]="agreeTerms" 
+                            name="agreeTerms" 
+                            [disabled]="isLoading()"
+                            required>
+                        <span>
+                            {{ 'auth.agreePrefix' | t }}
+                            <a routerLink="/terms">{{ 'auth.termsLink' | t }}</a>
+                            {{ 'auth.agreeMiddle' | t }}
+                            <a routerLink="/privacy">{{ 'auth.privacyLink' | t }}</a>
+                            {{ 'auth.agreeSuffix' | t }}
+                        </span>
+                    </label>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="btn btn-primary full-width"
+                    [disabled]="isLoading()">
+                    {{ isLoading() ? ('auth.creatingAccount' | t) : ('auth.createAccount' | t) }}
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>{{ 'auth.haveAccount' | t }} <a routerLink="/login">{{ 'auth.signIn' | t }}</a></p>
+            </div>
+        </div>
+    </div>
+</section>

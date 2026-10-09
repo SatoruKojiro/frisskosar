@@ -1,0 +1,62 @@
+<section class="products-section section">
+    <div class="container">
+        <h1>{{ 'products.title' | t }}</h1>
+        <p class="section-subtitle">{{ 'products.subtitle' | t }}</p>
+
+        <div class="catalog-toolbar card">
+            <input type="search" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)"
+                [placeholder]="'products.search' | t">
+            <select [value]="selectedCategory()" (change)="selectedCategory.set($any($event.target).value)">
+                <option value="all">{{ 'products.allCategories' | t }}</option>
+                <option *ngFor="let category of categories().slice(1)" [value]="category">{{ category | productCategory }}</option>
+            </select>
+        </div>
+
+        <div *ngIf="filteredProducts().length > 0; else noProductsState" class="products-grid">
+            <div *ngFor="let product of filteredProducts()" class="product-card card">
+                <div class="product-image">
+                    <img [src]="product.image" [alt]="product.name" loading="lazy">
+                    <span class="in-stock" *ngIf="product.inStock && product.stockQuantity > 0">{{ 'products.inStock' | t }}</span>
+                    <span class="out-of-stock" *ngIf="!product.inStock || product.stockQuantity === 0">{{ 'admin.outOfStock' | t }}</span>
+                    <span class="seasonal-badge" *ngIf="product.seasonal">Seasonal</span>
+                </div>
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p class="description">{{ product.description }}</p>
+                    <div class="product-meta">
+                        <span class="category">{{ product.category | productCategory }}</span>
+                        <span class="producer" *ngIf="product.producerName">{{ product.producerName }}</span>
+                    </div>
+                    <p class="stock-note" *ngIf="product.stockQuantity > 0">{{ product.stockQuantity }} available</p>
+                    <div class="product-footer">
+                        <span class="price">{{ product.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+                        <button (click)="showDetails(product)" class="btn btn-secondary">{{ 'products.details' | t }}</button>
+                        <button (click)="addToCart(product)" class="btn btn-primary" [disabled]="!product.inStock || product.stockQuantity === 0">{{ 'home.addToCart' | t }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #noProductsState>
+            <div class="empty-state card">
+                <p>{{ 'products.noProducts' | t }}</p>
+            </div>
+        </ng-template>
+
+        <div *ngIf="selectedProduct() as product" class="product-detail-overlay" (click)="closeDetails()">
+            <article class="product-detail-card card" (click)="$event.stopPropagation()">
+                <button type="button" class="close-detail" (click)="closeDetails()" aria-label="Close">×</button>
+                <img [src]="product.image" [alt]="product.name">
+                <div>
+                    <span class="category">{{ product.category | productCategory }}</span>
+                    <h2>{{ product.name }}</h2>
+                    <p>{{ product.description }}</p>
+                    <p *ngIf="product.producerName"><strong>{{ 'products.producer' | t }}:</strong> {{ product.producerName }}</p>
+                    <p><strong>{{ 'products.available' | t }}:</strong> {{ product.stockQuantity }}</p>
+                    <button (click)="addToCart(product); closeDetails()" class="btn btn-primary"
+                        [disabled]="!product.inStock || product.stockQuantity === 0">{{ 'home.addToCart' | t }}</button>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>

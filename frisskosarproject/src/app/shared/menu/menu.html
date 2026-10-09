@@ -1,0 +1,71 @@
+<nav class="navbar">
+  <div class="container navbar-container">
+    <div class="navbar-brand">
+      <a routerLink="/" class="logo">
+        <span class="logo-icon">🌱</span>
+        <span class="logo-text">{{ 'brand.name' | t }}</span>
+      </a>
+    </div>
+
+    <div class="navbar-menu" [class.active]="mobileMenuOpen()">
+      <ul class="navbar-nav main-nav">
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'menu.home' | t }}</a></li>
+        <li><a routerLink="/products" routerLinkActive="active">{{ 'menu.products' | t }}</a></li>
+        <li><a routerLink="/gallery" routerLinkActive="active">{{ 'menu.gallery' | t }}</a></li>
+        <li><a routerLink="/about" routerLinkActive="active">{{ 'menu.about' | t }}</a></li>
+        <li><a routerLink="/reviews" routerLinkActive="active">{{ 'menu.reviews' | t }}</a></li>
+
+      </ul>
+
+      <ul class="navbar-nav utility-nav">
+        <!-- Admin link - only visible to admins -->
+        <li *ngIf="isLoggedIn() && isAdmin()">
+          <a routerLink="/admin" routerLinkActive="active" class="admin-link">{{ 'menu.admin' | t }}</a>
+        </li>
+        <li *ngIf="isLoggedIn() && isProductowner()">
+          <a routerLink="/producer" routerLinkActive="active" class="admin-link">Producer</a>
+        </li>
+        
+        <!-- Auth Links -->
+        <li *ngIf="!isLoggedIn()" class="auth-links">
+          <a routerLink="/login" routerLinkActive="active">{{ 'menu.login' | t }}</a>
+        </li>
+        
+        <!-- Profile and Logout - only visible when logged in -->
+        <li *ngIf="isLoggedIn()">
+          <a routerLink="/profile" routerLinkActive="active" class="profile-link">{{ 'menu.profile' | t }}</a>
+        </li>
+        <li *ngIf="isLoggedIn()" class="auth-links logout-link">
+          <a (click)="logout()" class="logout-btn">{{ 'menu.logout' | t }}</a>
+        </li>
+
+        <li class="language-item">
+          <label for="language-select" class="language-label">{{ 'menu.language' | t }}</label>
+          <select
+            id="language-select"
+            class="language-select"
+            [value]="currentLanguage()"
+            (change)="setLanguage($any($event.target).value)">
+            <option value="en">{{ 'lang.en' | t }}</option>
+            <option value="hu">{{ 'lang.hu' | t }}</option>
+            <option value="ro">{{ 'lang.ro' | t }}</option>
+          </select>
+        </li>
+        
+        <!-- Cart -->
+        <li>
+          <a routerLink="/cart" class="cart-link" [class.has-items]="cartCount() > 0">
+            <span class="cart-icon">🛒</span>
+            <span class="cart-badge" *ngIf="cartCount() > 0">{{ cartCount() }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <button class="mobile-toggle" (click)="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>

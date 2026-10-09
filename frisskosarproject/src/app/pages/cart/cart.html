@@ -1,0 +1,119 @@
+<section class="cart-section section">
+    <div class="container">
+        <h1>{{ 'cart.title' | t }}</h1>
+
+        <div *ngIf="cartItems().length === 0" class="empty-cart">
+            <div class="empty-icon">🛒</div>
+            <h2>{{ 'cart.emptyTitle' | t }}</h2>
+            <p>{{ 'cart.emptyText' | t }}</p>
+            <a routerLink="/products" class="btn btn-primary">{{ 'cart.continueShopping' | t }}</a>
+        </div>
+
+        <div *ngIf="cartItems().length > 0" class="cart-content">
+            <div class="cart-items">
+                <div class="cart-header">
+                    <span>{{ 'cart.product' | t }}</span>
+                    <span>{{ 'cart.price' | t }}</span>
+                    <span>{{ 'cart.quantity' | t }}</span>
+                    <span>{{ 'cart.total' | t }}</span>
+                    <span></span>
+                </div>
+
+                <div *ngFor="let item of cartItems()" class="cart-item">
+                    <div class="item-image">
+                        <img [src]="item.image" [alt]="item.name" loading="lazy">
+                    </div>
+                    <div class="item-info">
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.description }}</p>
+                    </div>
+                    <span class="price">{{ item.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+                    <div class="quantity-control">
+                        <button (click)="decreaseQuantity(item.id)">−</button>
+                        <input type="number" [(ngModel)]="item.quantity"
+                            (change)="updateQuantity(item.id, item.quantity)" min="1">
+                        <button (click)="increaseQuantity(item.id)">+</button>
+                    </div>
+                    <span class="total">{{ (item.price * item.quantity) | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+                    <button (click)="removeFromCart(item.id)" class="remove-btn" title="Remove item">✕</button>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-item">
+                    <span>{{ 'cart.subtotal' | t }}:</span>
+                    <span>{{ cartTotal() | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+                <div class="summary-item">
+                    <span>{{ 'cart.shipping' | t }}:</span>
+                    <span>{{ 'cart.free' | t }}</span>
+                </div>
+                <div class="summary-item total-line">
+                    <span>{{ 'cart.total' | t }}:</span>
+                    <span>{{ cartTotal() | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+
+                <div class="fulfillment-form">
+                    <label for="fulfillment">{{ 'cart.fulfillment' | t }}</label>
+                    <select id="fulfillment" [(ngModel)]="fulfillment">
+                        <option value="pickup">{{ 'cart.pickup' | t }}</option>
+                        <option value="delivery">{{ 'cart.delivery' | t }}</option>
+                    </select>
+                    <label for="fulfillment-point">{{ 'cart.fulfillmentPoint' | t }}</label>
+                    <select *ngIf="fulfillment === 'pickup' && pickupPoints().length > 0"
+                        id="fulfillment-point" [(ngModel)]="fulfillmentPoint">
+                        <option value="">{{ 'cart.fulfillmentPointPlaceholder' | t }}</option>
+                        <option *ngFor="let point of pickupPoints()" [value]="point.id">{{ point.name }}</option>
+                    </select>
+                    <select *ngIf="fulfillment === 'delivery' && deliveryZones().length > 0"
+                        id="fulfillment-point" [(ngModel)]="fulfillmentPoint">
+                        <option value="">{{ 'cart.fulfillmentPointPlaceholder' | t }}</option>
+                        <option *ngFor="let zone of deliveryZones()" [value]="zone.id">{{ zone.name }}</option>
+                    </select>
+                    <input *ngIf="fulfillment === 'delivery'"
+                        id="delivery-address" type="text" [(ngModel)]="deliveryAddress"
+                        [placeholder]="'cart.deliveryAddressPlaceholder' | t">
+                    <small *ngIf="fulfillment === 'delivery'" class="delivery-hint">
+                        {{ 'cart.deliveryAddressHint' | t }}
+                    </small>
+                    <input *ngIf="(fulfillment === 'pickup' && pickupPoints().length === 0) || (fulfillment === 'delivery' && deliveryZones().length === 0)"
+                        id="fulfillment-point" type="text" [(ngModel)]="fulfillmentPoint"
+                        [placeholder]="'cart.fulfillmentPointPlaceholder' | t">
+                    <label for="customer-note">{{ 'cart.customerNote' | t }}</label>
+                    <textarea id="customer-note" rows="3" [(ngModel)]="customerNote"
+                        [placeholder]="'cart.customerNotePlaceholder' | t"></textarea>
+                </div>
+
+                <!-- Error Message -->
+                <div *ngIf="orderError()" class="error-message">
+                    <p>{{ orderError() }}</p>
+                </div>
+
+                <!-- Login Required Notice -->
+                <div *ngIf="!isLoggedIn()" class="login-notice">
+                    <p>📝 {{ 'cart.loginNotice' | t }}</p>
+                </div>
+
+                <!-- Checkout Button -->
+                <button 
+                    *ngIf="isLoggedIn()"
+                    (click)="checkout()" 
+                    class="btn btn-primary checkout-btn"
+                    [disabled]="isProcessing()">
+                    {{ isProcessing() ? ('cart.processing' | t) : ('cart.checkout' | t) }}
+                </button>
+
+                <!-- View Profile Button (for logged in users) -->
+                <button 
+                    *ngIf="isLoggedIn()"
+                    routerLink="/profile"
+                    class="btn btn-secondary">
+                    {{ 'cart.viewOrders' | t }}
+                </button>
+
+                <a routerLink="/products" class="btn btn-secondary">{{ 'cart.continueShopping' | t }}</a>
+                <button (click)="clearCart()" class="btn-clear">{{ 'cart.clear' | t }}</button>
+            </div>
+        </div>
+    </div>
+</section>

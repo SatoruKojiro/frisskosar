@@ -1,0 +1,374 @@
+<section class="admin-section section">
+    <div class="container">
+        <h1>{{ 'admin.title' | t }}</h1>
+        <p class="section-subtitle">{{ 'admin.subtitle' | t }}</p>
+
+        <div class="admin-tabs">
+            <button [class.active]="activeTab() === 'reviews'" (click)="activeTab.set('reviews')" class="tab-btn">
+                {{ 'admin.tabReviews' | t }}
+            </button>
+            <button [class.active]="activeTab() === 'users'" (click)="activeTab.set('users')" class="tab-btn">
+                {{ 'admin.tabUsers' | t }}
+            </button>
+        </div>
+
+        <!-- Products Tab -->
+        <div *ngIf="activeTab() === 'products'" class="tab-content">
+            <div class="products-header">
+                <h2>{{ 'admin.productManagement' | t }}</h2>
+                <button (click)="showAddForm() ? cancelProductForm() : openAddProductForm()" class="btn btn-primary">
+                    {{ showAddForm() ? ('admin.cancel' | t) : ('admin.addNewProduct' | t) }}
+                </button>
+            </div>
+
+            <div class="sort-toolbar card">
+                <div class="sort-group">
+                    <label>{{ 'admin.sortBy' | t }}</label>
+                    <select [value]="productSortKey()" (change)="onProductSortChange($event)" class="sort-select">
+                        <option value="name">{{ 'admin.sortName' | t }}</option>
+                        <option value="price">{{ 'admin.sortPrice' | t }}</option>
+                        <option value="category">{{ 'admin.sortCategory' | t }}</option>
+                        <option value="stock">{{ 'admin.sortStock' | t }}</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary sort-direction-btn" (click)="onProductSortDirectionToggle()">
+                    {{ productSortDirection() === 'asc' ? ('admin.sortAsc' | t) : ('admin.sortDesc' | t) }}
+                </button>
+            </div>
+
+            <!-- Add Product Form -->
+            <div *ngIf="showAddForm()" class="form-container card">
+                <h3>{{ editingProductId() ? ('admin.editProduct' | t) : ('admin.addProduct' | t) }}</h3>
+                <form (ngSubmit)="saveProduct()" #productForm="ngForm">
+                    <div class="form-group">
+                        <label>{{ 'admin.productName' | t }}</label>
+                        <input type="text" [(ngModel)]="newProduct.name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'admin.description' | t }}</label>
+                        <textarea [(ngModel)]="newProduct.description" name="description" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'cart.price' | t }}</label>
+                        <input type="number" [(ngModel)]="newProduct.price" name="price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'admin.category' | t }}</label>
+                        <input type="text" [(ngModel)]="newProduct.category" name="category" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Producer</label>
+                        <input type="text" [(ngModel)]="newProduct.producerName" name="producerName">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock quantity</label>
+                        <input type="number" [(ngModel)]="newProduct.stockQuantity" name="stockQuantity" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'admin.imageUrl' | t }}</label>
+                        <input type="file" accept="image/*" (change)="onProductImageSelected($event)" [required]="!editingProductId()">
+                        <small>{{ 'admin.imageUrl' | t }}</small>
+                        <img
+                            *ngIf="productImagePreview()"
+                            [src]="productImagePreview()"
+                            alt="Product preview"
+                            class="image-preview">
+                    </div>
+                    <div class="form-group checkbox">
+                        <label>{{ 'admin.inStock' | t }}</label>
+                        <input type="checkbox" [(ngModel)]="newProduct.inStock" name="inStock">
+                    </div>
+                    <div class="form-group checkbox">
+                        <label>Seasonal product</label>
+                        <input type="checkbox" [(ngModel)]="newProduct.seasonal" name="seasonal">
+                    </div>
+                    <button type="submit" class="btn btn-primary" [disabled]="isUploadingProductImage()">
+                        {{ isUploadingProductImage() ? 'Uploading...' : (editingProductId() ? ('admin.saveProduct' | t) : ('admin.add' | t)) }}
+                    </button>
+                </form>
+            </div>
+
+            <!-- Products Table -->
+            <div *ngIf="sortedProducts().length > 0; else noProductsState" class="products-table card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>{{ 'profile.name' | t }}</th>
+                            <th>{{ 'cart.price' | t }}</th>
+                            <th>{{ 'admin.category' | t }}</th>
+                            <th>{{ 'admin.status' | t }}</th>
+                            <th>{{ 'admin.actions' | t }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let product of sortedProducts()">
+                            <td>{{ product.id }}</td>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</td>
+                            <td>{{ product.category | productCategory }}</td>
+                            <td>
+                                <span class="status-badge" [class.in-stock]="product.inStock">
+                                    {{ product.inStock ? ('admin.inStock' | t) : ('admin.outOfStock' | t) }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="action-btn edit" type="button" (click)="startEditProduct(product)">{{ 'admin.edit' | t }}</button>
+                                <button (click)="deleteProduct(product.id)" class="action-btn delete">{{ 'admin.delete' | t }}</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #noProductsState>
+                <div class="empty-state card">
+                    <p>{{ 'admin.noProducts' | t }}</p>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- Orders Tab -->
+        <div *ngIf="activeTab() === 'orders'" class="tab-content">
+            <div class="orders-header">
+                <h2>{{ 'admin.orderManagement' | t }}</h2>
+                <p *ngIf="isLoadingOrders()" class="loading-text">{{ 'profile.loadingOrders' | t }}</p>
+            </div>
+
+            <div class="sort-toolbar card">
+                <div class="sort-group">
+                    <label>{{ 'admin.sortBy' | t }}</label>
+                    <select [value]="orderSortKey()" (change)="onOrderSortChange($event)" class="sort-select">
+                        <option value="date">{{ 'admin.sortDate' | t }}</option>
+                        <option value="customer">{{ 'admin.sortCustomer' | t }}</option>
+                        <option value="total">{{ 'admin.sortTotal' | t }}</option>
+                        <option value="status">{{ 'admin.sortStatus' | t }}</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary sort-direction-btn" (click)="onOrderSortDirectionToggle()">
+                    {{ orderSortDirection() === 'asc' ? ('admin.sortAsc' | t) : ('admin.sortDesc' | t) }}
+                </button>
+            </div>
+
+            <div *ngIf="!isLoadingOrders() && orders().length === 0" class="empty-state card">
+                <p>{{ 'admin.noOrders' | t }}</p>
+            </div>
+
+            <div *ngIf="!isLoadingOrders() && sortedOrders().length > 0" class="orders-table card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>{{ 'admin.customer' | t }}</th>
+                            <th>{{ 'profile.email' | t }}</th>
+                            <th>{{ 'admin.items' | t }}</th>
+                            <th>{{ 'admin.itemsDetails' | t }}</th>
+                            <th>{{ 'cart.total' | t }}</th>
+                            <th>{{ 'admin.status' | t }}</th>
+                            <th>{{ 'admin.date' | t }}</th>
+                            <th>{{ 'admin.actions' | t }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of sortedOrders()">
+                            <td><strong>#{{ order.id?.substring(0, 8) || 'N/A' }}</strong></td>
+                            <td>{{ order.userName }}</td>
+                            <td>{{ order.userEmail }}</td>
+                            <td>{{ order.items.length }} {{ 'admin.items' | t }}</td>
+                            <td>
+                                <div class="order-items-list">
+                                    <span *ngFor="let item of order.items" class="order-item-line">
+                                        {{ item.productName }} × {{ item.quantity }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td><strong>{{ order.totalPrice | currency:'HUF':'symbol-narrow':'1.0-0' }}</strong></td>
+                            <td>
+                                <select
+                                    [value]="getSelectedOrderStatus(order)"
+                                    (change)="onOrderStatusChange(order.id || '', $event)"
+                                    class="status-select"
+                                    [style.borderColor]="getStatusColor(getSelectedOrderStatus(order))">
+                                    <option *ngFor="let status of getAllowedNextStatuses(order)" [value]="status">
+                                        {{ ('status.' + status) | t }}
+                                    </option>
+                                </select>
+                            </td>
+                            <td>{{ order.createdAt | date:'short' }}</td>
+                            <td>
+                                <button class="action-btn view" (click)="openOrderDetails(order)">{{ 'admin.view' | t }}</button>
+                                <button
+                                    class="action-btn edit"
+                                    [disabled]="!isOrderStatusDirty(order)"
+                                    (click)="saveOrderStatus(order)">
+                                    {{ 'admin.saveStatus' | t }}
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div *ngIf="selectedOrder() as order" class="order-detail-modal" (click)="closeOrderDetails()">
+            <div class="order-detail-card card" (click)="$event.stopPropagation()">
+                <div class="order-detail-header">
+                    <div>
+                        <h2>{{ 'admin.orderDetails' | t }}</h2>
+                        <p class="order-detail-meta">#{{ order.id?.substring(0, 8) || 'N/A' }} · {{ order.createdAt | date:'short' }}</p>
+                    </div>
+                    <button class="close-btn" type="button" (click)="closeOrderDetails()">✕</button>
+                </div>
+
+                <div class="order-detail-grid">
+                    <div class="detail-block">
+                        <label>{{ 'admin.customer' | t }}</label>
+                        <p>{{ order.userName }}</p>
+                    </div>
+                    <div class="detail-block">
+                        <label>{{ 'profile.email' | t }}</label>
+                        <p>{{ order.userEmail }}</p>
+                    </div>
+                    <div class="detail-block">
+                        <label>{{ 'admin.status' | t }}</label>
+                        <p>{{ ('status.' + order.status) | t }}</p>
+                    </div>
+                    <div class="detail-block">
+                        <label>{{ 'cart.total' | t }}</label>
+                        <p><strong>{{ order.totalPrice | currency:'HUF':'symbol-narrow':'1.0-0' }}</strong></p>
+                    </div>
+                </div>
+
+                <div class="order-detail-items">
+                    <h3>{{ 'admin.itemsDetails' | t }}</h3>
+                    <div class="order-detail-item" *ngFor="let item of order.items">
+                        <div>
+                            <strong>{{ item.productName }}</strong>
+                            <p>{{ 'cart.quantity' | t }}: {{ item.quantity }}</p>
+                        </div>
+                        <div class="order-detail-item-price">
+                            <span>{{ item.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+                            <strong>{{ getOrderItemTotal(item) | currency:'HUF':'symbol-narrow':'1.0-0' }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div *ngIf="activeTab() === 'users'" class="tab-content">
+            <div class="orders-header">
+                <h2>{{ 'admin.userManagement' | t }}</h2>
+                <div class="user-toolbar">
+                    <label for="user-role-filter">{{ 'admin.role' | t }}</label>
+                    <select id="user-role-filter" [value]="userRoleFilter()" (change)="userRoleFilter.set($any($event.target).value)">
+                        <option value="all">{{ 'admin.allRoles' | t }}</option>
+                        <option value="admin">{{ 'admin.roleAdmin' | t }}</option>
+                        <option value="productowner">{{ 'admin.roleProductowner' | t }}</option>
+                        <option value="customer">{{ 'admin.roleCustomer' | t }}</option>
+                    </select>
+                    <button class="btn btn-secondary" type="button" (click)="loadUsers()">{{ 'admin.refresh' | t }}</button>
+                </div>
+            </div>
+            <div class="products-table card">
+                <table>
+                    <thead><tr><th>{{ 'admin.userName' | t }}</th><th>{{ 'profile.email' | t }}</th><th>{{ 'admin.role' | t }}</th><th>{{ 'admin.actions' | t }}</th></tr></thead>
+                    <tbody>
+                        <tr *ngFor="let user of filteredUsers()">
+                            <td>{{ user.name || '-' }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ ('admin.role.' + getUserRole(user)) | t }}</td>
+                            <td>
+                                <button
+                                    *ngIf="selectedUserId() !== user.uid"
+                                    class="action-btn edit"
+                                    type="button"
+                                    (click)="selectUser(user)">
+                                    {{ 'admin.edit' | t }}
+                                </button>
+                                <ng-container *ngIf="selectedUserId() === user.uid">
+                                    <input
+                                        type="text"
+                                        [ngModel]="selectedUserName()"
+                                        (ngModelChange)="selectedUserName.set($event)"
+                                        [placeholder]="'admin.userName' | t">
+                                    <button class="action-btn edit" type="button" (click)="updateUserName(user)">{{ 'admin.save' | t }}</button>
+                                </ng-container>
+                                <button
+                                    *ngIf="selectedUserId() === user.uid"
+                                    class="action-btn secondary"
+                                    type="button"
+                                    (click)="cancelUserEdit()">
+                                    {{ 'admin.back' | t }}
+                                </button>
+                                <button
+                                    *ngIf="selectedUserId() !== user.uid"
+                                    class="action-btn delete"
+                                    type="button"
+                                    (click)="deleteUser(user)">
+                                    {{ 'admin.delete' | t }}
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div *ngIf="activeTab() === 'reviews'" class="tab-content">
+            <div class="orders-header">
+                <h2>{{ 'admin.reviewModeration' | t }}</h2>
+                <p class="loading-text">{{ 'admin.pendingCount' | t:{ count: pendingReviews().length } }}</p>
+            </div>
+
+            <div *ngIf="reviews().length === 0" class="empty-state card">
+                <p>{{ 'admin.noReviews' | t }}</p>
+            </div>
+
+            <div *ngIf="pendingReviews().length > 0" class="moderation-section card">
+                <h3>{{ 'admin.pendingReviews' | t }}</h3>
+                <div class="moderation-list">
+                    <article *ngFor="let review of pendingReviews()" class="moderation-card">
+                        <div class="moderation-header">
+                            <div>
+                                <h4>{{ review.title }}</h4>
+                                <p class="moderation-meta">{{ 'reviews.by' | t }} {{ review.author }} · {{ review.date || ('admin.new' | t) }}</p>
+                            </div>
+                            <span class="moderation-status" [style.backgroundColor]="getReviewStatusColor(review.status)">
+                                {{ ('status.' + review.status) | t }}
+                            </span>
+                        </div>
+                        <div class="moderation-stars">{{ getRatingStars(review.rating).join('') }}</div>
+                        <p class="moderation-comment">{{ review.comment }}</p>
+                        <div class="moderation-actions">
+                            <button (click)="approveReview(review.id)" class="action-btn edit">{{ 'admin.approve' | t }}</button>
+                            <button (click)="rejectReview(review.id)" class="action-btn delete">{{ 'admin.reject' | t }}</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <div *ngIf="reviewedReviews().length > 0" class="moderation-section card">
+                <h3>{{ 'admin.reviewedItems' | t }}</h3>
+                <div class="moderation-list">
+                    <article *ngFor="let review of reviewedReviews()" class="moderation-card approved">
+                        <div class="moderation-header">
+                            <div>
+                                <h4>{{ review.title }}</h4>
+                                <p class="moderation-meta">{{ 'reviews.by' | t }} {{ review.author }} · {{ review.date || ('admin.approved' | t) }}</p>
+                            </div>
+                            <span class="moderation-status" [style.backgroundColor]="getReviewStatusColor(review.status)">
+                                {{ ('status.' + review.status) | t }}
+                            </span>
+                        </div>
+                        <div class="moderation-stars">{{ getRatingStars(review.rating).join('') }}</div>
+                        <p class="moderation-comment">{{ review.comment }}</p>
+                        <div class="moderation-actions">
+                            <button (click)="deleteReview(review.id)" class="action-btn delete">{{ 'admin.delete' | t }}</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,42 @@
+<section class="gallery-section section">
+    <div class="container">
+        <h1>{{ 'gallery.title' | t }}</h1>
+        <p class="section-subtitle">{{ 'gallery.subtitle' | t }}</p>
+
+        <div *ngIf="isLoading()" class="empty-state card">
+            <p>Loading gallery images...</p>
+        </div>
+
+        <div *ngIf="!isLoading() && loadError()" class="empty-state card">
+            <p>{{ loadError() }}</p>
+        </div>
+
+        <div *ngIf="!isLoading() && !loadError() && galleryImages().length > 0; else emptyGallery" class="gallery-grid">
+            <div *ngFor="let image of galleryImages(); let i = index" class="gallery-item" (click)="openLightbox(i)">
+                <img [src]="image.url" [alt]="image.alt" loading="lazy">
+                <div class="gallery-overlay">
+                    <span>🔍</span>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #emptyGallery>
+            <div class="empty-state card">
+                <p>No gallery images have been uploaded yet.</p>
+            </div>
+        </ng-template>
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div *ngIf="lightboxOpen()" class="lightbox" (click)="closeLightbox()">
+    <div class="lightbox-content" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="closeLightbox()">✕</button>
+        <img [src]="galleryImages()[currentImageIndex()].url" [alt]="galleryImages()[currentImageIndex()].alt">
+        <div class="lightbox-controls">
+            <button (click)="previousImage()" class="prev-btn">❮</button>
+            <span class="image-counter">{{ currentImageIndex() + 1 }} / {{ galleryImages().length }}</span>
+            <button (click)="nextImage()" class="next-btn">❯</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,86 @@
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>{{ 'home.heroTitle' | t }}</h1>
+    <p>{{ 'home.heroSubtitle' | t }}</p>
+    <a routerLink="/products" class="btn btn-primary">{{ 'home.shopNow' | t }}</a>
+  </div>
+  <div class="hero-image">
+    <ng-container *ngIf="latestProduct() as product; else noHeroProduct">
+      <img [src]="product.image"
+           [alt]="product.name"
+           loading="eager"
+           fetchpriority="high">
+    </ng-container>
+    <ng-template #noHeroProduct>
+      <div class="hero-placeholder" aria-hidden="true">
+        <span>No product image yet</span>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="featured-section section">
+  <div class="container">
+    <h2>{{ 'home.featuredTitle' | t }}</h2>
+    <p class="section-subtitle">{{ 'home.featuredSubtitle' | t }}</p>
+
+    <div *ngIf="featuredProducts().length > 0; else noFeaturedProducts" class="products-grid">
+      <div *ngFor="let product of featuredProducts()" class="product-card card">
+        <div class="product-image">
+          <img [src]="product.image" 
+               [alt]="product.name"
+               loading="lazy">
+        </div>
+        <div class="product-info">
+          <h3>{{ product.name }}</h3>
+          <p class="description">{{ product.description }}</p>
+          <div class="product-footer">
+            <span class="price">{{ product.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+            <button (click)="addToCart(product)" class="btn btn-primary">{{ 'home.addToCart' | t }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noFeaturedProducts>
+      <div class="empty-state card">
+        <p>{{ 'home.noProducts' | t }}</p>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<!-- About Section -->
+<section class="about-preview section">
+  <div class="container about-grid">
+    <div class="about-content">
+      <h2>{{ 'home.aboutTitle' | t }}</h2>
+      <p>{{ 'home.aboutText1' | t }}</p>
+      <p>{{ 'home.aboutText2' | t }}</p>
+      <a routerLink="/about" class="btn btn-secondary">{{ 'home.learnMore' | t }}</a>
+    </div>
+    <div class="about-image">
+      <ng-container *ngIf="aboutGalleryImage() as galleryImage; else noGalleryImage">
+        <img [src]="galleryImage.url"
+             [alt]="galleryImage.alt"
+             loading="lazy">
+      </ng-container>
+      <ng-template #noGalleryImage>
+        <div class="hero-placeholder about-placeholder" aria-hidden="true">
+          <span>Gallery image loading...</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section section">
+  <div class="container">
+    <h2>{{ 'home.ctaTitle' | t }}</h2>
+    <p>{{ 'home.ctaText' | t }}</p>
+    <a routerLink="/products" class="btn btn-primary">{{ 'home.browseAll' | t }}</a>
+  </div>
+</section>

@@ -1,0 +1,72 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+        || request.auth.token.email == 'teszt@gmail.com'
+      );
+    }
+
+    function isProductowner() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isProductowner == true;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
+        && request.resource.data.isAdmin == resource.data.isAdmin
+        && request.resource.data.isProductowner == resource.data.isProductowner);
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isProductowner() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.createdBy == request.auth.uid;
+    }
+
+    match /pickupPoints/{pointId} {
+      allow read: if true;
+      allow create: if isProductowner() && request.resource.data.producerId == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid;
+    }
+
+    match /deliveryZones/{zoneId} {
+      allow read: if true;
+      allow create: if isProductowner() && request.resource.data.producerId == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (signedIn() && (
+        resource.data.userId == request.auth.uid
+        || (isProductowner() && request.auth.uid in resource.data.producerIds)
+      ));
+      allow update: if isAdmin() || (isProductowner() && request.auth.uid in resource.data.producerIds);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /orderItems/{itemId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

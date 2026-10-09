@@ -1,0 +1,74 @@
+<section class="producer-section section">
+  <div class="container">
+    <h1>{{ 'producer.title' | t }}</h1>
+    <p class="section-subtitle">{{ 'producer.subtitle' | t }}</p>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>{{ 'producer.products' | t }}</h2>
+          <button class="btn btn-primary" (click)="showProductForm() ? cancelProductForm() : openProductForm()">
+            {{ showProductForm() ? ('producer.cancel' | t) : ('producer.addProduct' | t) }}
+          </button>
+        </div>
+
+        <form *ngIf="showProductForm()" class="product-form" (ngSubmit)="saveProduct()">
+          <h3>{{ editingProductId() ? ('producer.editProduct' | t) : ('producer.newProduct' | t) }}</h3>
+          <p *ngIf="saveError()" class="form-error">{{ saveError() }}</p>
+          <label>{{ 'producer.name' | t }} <input [(ngModel)]="newProduct.name" name="name" required></label>
+          <label>{{ 'producer.description' | t }} <textarea [(ngModel)]="newProduct.description" name="description" required></textarea></label>
+          <label>{{ 'producer.price' | t }} <input type="number" [(ngModel)]="newProduct.price" name="price" min="0.01" step="0.01" required></label>
+          <label>{{ 'producer.category' | t }} <input [(ngModel)]="newProduct.category" name="category" required></label>
+          <label>{{ 'producer.stockQuantity' | t }} <input type="number" [(ngModel)]="newProduct.stockQuantity" name="stockQuantity" min="0" required></label>
+          <label>{{ 'producer.productImage' | t }} <input type="file" accept="image/*" (change)="onImageSelected($event)" [required]="!editingProductId()"></label>
+          <img *ngIf="imagePreview()" [src]="imagePreview()" [alt]="'producer.productPreview' | t" class="image-preview">
+          <label class="checkbox"><input type="checkbox" [(ngModel)]="newProduct.inStock" name="inStock"> {{ 'producer.inStock' | t }}</label>
+          <label class="checkbox"><input type="checkbox" [(ngModel)]="newProduct.seasonal" name="seasonal"> {{ 'producer.seasonal' | t }}</label>
+          <button class="btn btn-primary" type="submit" [disabled]="isSaving()">{{ 'producer.saveProduct' | t }}</button>
+        </form>
+
+        <div *ngIf="products().length; else noProducts" class="items-list">
+          <article *ngFor="let product of products()" class="item-row">
+            <div><strong>{{ product.name }}</strong><span>{{ product.price | currency:'HUF':'symbol-narrow':'1.0-0' }} · {{ product.category | productCategory }}</span></div>
+            <div><button class="action-btn edit" (click)="openProductForm(product)">{{ 'producer.edit' | t }}</button><button class="action-btn delete" (click)="deleteProduct(product)">{{ 'producer.delete' | t }}</button></div>
+          </article>
+        </div>
+        <ng-template #noProducts><p class="empty-state">{{ 'producer.noProducts' | t }}</p></ng-template>
+      </section>
+
+      <section class="panel">
+        <h2>{{ 'producer.deliveryZones' | t }}</h2>
+        <form class="option-form" (ngSubmit)="addOption('deliveryZones')">
+          <input [(ngModel)]="newDeliveryZone.name" name="deliveryZoneName" [placeholder]="'producer.zoneName' | t" required>
+          <input [(ngModel)]="newDeliveryZone.description" name="deliveryZoneDescription" [placeholder]="'producer.description' | t">
+          <button class="btn btn-primary" type="submit">{{ 'producer.add' | t }}</button>
+        </form>
+        <div class="items-list"><article *ngFor="let option of deliveryZones()" class="item-row"><div><strong>{{ option.name }}</strong><span>{{ option.description }}</span></div><button class="action-btn delete" (click)="deleteOption('deliveryZones', option)">{{ 'producer.delete' | t }}</button></article></div>
+
+        <h2 class="second-heading">{{ 'producer.pickupPoints' | t }}</h2>
+        <form class="option-form" (ngSubmit)="addOption('pickupPoints')">
+          <input [(ngModel)]="newPickupPoint.name" name="pickupPointName" [placeholder]="'producer.pointName' | t" required>
+          <input [(ngModel)]="newPickupPoint.description" name="pickupPointDescription" [placeholder]="'producer.addressDescription' | t">
+          <button class="btn btn-primary" type="submit">{{ 'producer.add' | t }}</button>
+        </form>
+        <div class="items-list"><article *ngFor="let option of pickupPoints()" class="item-row"><div><strong>{{ option.name }}</strong><span>{{ option.description }}</span></div><button class="action-btn delete" (click)="deleteOption('pickupPoints', option)">{{ 'producer.delete' | t }}</button></article></div>
+      </section>
+    </div>
+
+    <section class="panel orders-panel">
+      <h2>{{ 'producer.orders' | t }}</h2>
+      <div *ngIf="orders().length; else noOrders" class="items-list">
+        <article *ngFor="let order of orders()" class="item-row">
+          <div>
+            <strong>#{{ order.id?.substring(0, 8) }}</strong>
+            <span>{{ order.userName }} · {{ 'producer.items' | t:{ count: order.items.length } }} · {{ order.totalPrice | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+            <span *ngIf="order.fulfillment === 'delivery'">{{ 'producer.delivery' | t }}: {{ order.deliveryAddress }}</span>
+            <span *ngIf="order.fulfillment === 'pickup'">{{ 'producer.pickup' | t }}: {{ order.fulfillmentPoint }}</span>
+          </div>
+          <span class="status-badge">{{ order.status }}</span>
+        </article>
+      </div>
+      <ng-template #noOrders><p class="empty-state">{{ 'producer.noOrders' | t }}</p></ng-template>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+.legal-page {
+  background: linear-gradient(135deg, var(--farm-warm-beige) 0%, rgba(107, 165, 71, 0.05) 100%);
+}
+
+.legal-card {
+  max-width: 900px;
+  padding: 2.5rem;
+}
+
+.legal-card h1 {
+  margin-bottom: 0.5rem;
+  color: var(--farm-dark-green);
+}
+
+.legal-meta {
+  color: var(--farm-text-light);
+  margin-bottom: 1.5rem;
+}
+
+.legal-intro {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid var(--farm-fresh-green);
+  background-color: rgba(107, 165, 71, 0.08);
+  border-radius: 0.5rem;
+  color: var(--farm-dark-green);
+}
+
+.legal-card h2 {
+  margin-top: 1.5rem;
+  color: var(--farm-dark-green);
+}
+
+.legal-card p {
+  line-height: 1.8;
+  color: var(--farm-text-light);
+}
+
+.legal-note {
+  margin-top: 2rem;
+  font-weight: 600;
+  color: var(--farm-dark-green);
+}
