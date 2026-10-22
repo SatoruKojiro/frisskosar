@@ -8,6 +8,7 @@ import { OrdersService } from '../../services/orders.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageService } from '../../services/language.service';
 import { LogisticsOption, LogisticsService } from '../../services/logistics.service';
+import { TimeSlot } from '../../models/order.model';
 
 @Component({
   selector: 'app-cart',
@@ -37,15 +38,19 @@ export class Cart implements OnInit {
   customerNote = '';
   pickupPoints = signal<LogisticsOption[]>([]);
   deliveryZones = signal<LogisticsOption[]>([]);
+  timeSlots = signal<TimeSlot[]>([]);
+  timeSlotId = '';
 
   async ngOnInit() {
-    const [pickupPoints, deliveryZones] = await Promise.all([
+    const [pickupPoints, deliveryZones, timeSlots] = await Promise.all([
       this.logisticsService.getPickupPoints(),
-      this.logisticsService.getDeliveryZones()
+      this.logisticsService.getDeliveryZones(),
+      this.logisticsService.getTimeSlots()
     ]);
 
     this.pickupPoints.set(pickupPoints);
     this.deliveryZones.set(deliveryZones);
+    this.timeSlots.set(timeSlots);
   }
 
   removeFromCart(productId: string) {
@@ -97,6 +102,10 @@ export class Cart implements OnInit {
       this.orderError.set(this.languageService.t('msg.cart.fulfillmentRequired'));
       return;
     }
+    if (this.timeSlots().length > 0 && !this.timeSlotId) {
+      this.orderError.set(this.languageService.t('msg.cart.timeSlotRequired'));
+      return;
+    }
 
     if (this.fulfillment === 'delivery' && !this.isSzegedAreaAddress(this.deliveryAddress)) {
       this.orderError.set(this.languageService.t('msg.cart.deliveryAddressOutsideArea'));
@@ -113,6 +122,12 @@ export class Cart implements OnInit {
       }
 
       // Create order from cart items
+      const storageKey = 'frisskosar-checkout-request';
+      const existingRequest = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(storageKey) : null;
+      const idempotencyKey = existingRequest || crypto.randomUUID();
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(storageKey, idempotencyKey);
+      }
       const order = {
         userId: user.uid,
         userEmail: user.email,
@@ -129,21 +144,29 @@ export class Cart implements OnInit {
         status: 'submitted' as const,
         fulfillment: this.fulfillment,
         fulfillmentPoint: this.fulfillmentPoint.trim(),
+        timeSlotId: this.timeSlotId,
         deliveryAddress: this.fulfillment === 'delivery' ? this.deliveryAddress.trim() : '',
         customerNote: this.customerNote.trim(),
         statusHistory: [{ status: 'submitted' as const, at: new Date() }],
-        createdAt: new Date()
+        createdAt: new Date(),
+        idempotencyKey
       };
 
       const orderId = await this.ordersService.createOrder(order);
 
       // Clear cart after successful order
       this.cartService.clearCart();
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(storageKey);
+      }
 
       alert(this.languageService.t('msg.cart.orderPlaced', { id: orderId }));
       this.router.navigate(['/profile']);
     } catch (error: any) {
-      this.orderError.set(this.languageService.t('msg.cart.orderFailed'));
+      const message = typeof error?.message === 'string' && error.message.trim()
+        ? error.message
+        : this.languageService.t('msg.cart.orderFailed');
+      this.orderError.set(message);
       console.error('Checkout error:', error);
     } finally {
       this.isProcessing.set(false);
@@ -167,4 +190,3 @@ export class Cart implements OnInit {
     ));
   }
 }
-

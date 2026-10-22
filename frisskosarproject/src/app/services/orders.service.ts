@@ -7,13 +7,11 @@ import {
   where,
   getDocs,
   getDoc,
-  Timestamp,
-  updateDoc,
   doc
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { FirebaseService } from './firebase.service';
-import { Order, OrderItem, OrderStatus } from '../models/order.model';
+import { Order, OrderItem, OrderStatus, Substitution } from '../models/order.model';
 
 @Injectable({
   providedIn: 'root'
@@ -33,26 +31,123 @@ export class OrdersService {
     try {
       const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
       const createOrder = httpsCallable<{
-        items: OrderItem[];
-        totalPrice: number;
+        items: Array<Pick<OrderItem, 'productId' | 'quantity'>>;
+        idempotencyKey: string;
         fulfillment: Order['fulfillment'];
         fulfillmentPoint?: string;
         deliveryAddress?: string;
         customerNote?: string;
+        timeSlotId?: string;
       }, { success: boolean; orderId: string }>(functions, 'createOrderWithInventoryReservation');
       const result = await createOrder({
-        items: order.items,
-        totalPrice: order.totalPrice,
+        items: order.items.map(item => ({ productId: item.productId, quantity: item.quantity })),
+        idempotencyKey: order.idempotencyKey ?? crypto.randomUUID(),
         fulfillment: order.fulfillment,
         fulfillmentPoint: order.fulfillmentPoint,
         deliveryAddress: order.deliveryAddress,
         customerNote: order.customerNote
+        , timeSlotId: order.timeSlotId
       });
       return result.data.orderId;
     } catch (error: any) {
       console.error('Error creating order:', error);
-      throw new Error('Failed to create order');
+      const message = typeof error?.message === 'string' && error.message.trim()
+        ? error.message
+        : 'Failed to create order';
+      throw new Error(message);
     }
+
+  }
+
+  async cancelOrder(orderId: string): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const cancel = httpsCallable<{ orderId: string }, { success: boolean }>(functions, 'cancelOrder');
+    await cancel({ orderId });
+  }
+
+  async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const update = httpsCallable<{ orderId: string; status: OrderStatus }, { success: boolean }>(functions, 'updateOrderStatus');
+    await update({ orderId, status });
+  }
+
+  async rollbackOrderStatus(orderId: string): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const rollback = httpsCallable<{ orderId: string }, { success: boolean }>(
+      functions, 'rollbackOrderStatus');
+    await rollback({ orderId });
+  }
+
+  async updateOrderItemPacking(orderId: string, itemIndex: number, packed: boolean): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const update = httpsCallable<{ orderId: string; itemIndex: number; packed: boolean }, { success: boolean }>(
+      functions, 'updateOrderItemPacking');
+    await update({ orderId, itemIndex, packed });
+  }
+
+  async reportItemShortage(orderId: string, itemIndex: number, availableQuantity: number): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const report = httpsCallable<{
+      orderId: string;
+      itemIndex: number;
+      availableQuantity: number;
+    }, { success: boolean }>(functions, 'reportOrderItemShortage');
+    await report({ orderId, itemIndex, availableQuantity });
+  }
+
+  async proposeSubstitution(
+    orderId: string,
+    orderItemId: string,
+    substitutionProductId: string,
+    quantity: number
+  ): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const propose = httpsCallable<{
+      orderId: string;
+      orderItemId: string;
+      substitutionProductId: string;
+      quantity: number;
+    }, { success: boolean }>(
+      functions, 'proposeSubstitution');
+    await propose({ orderId, orderItemId, substitutionProductId, quantity });
+  }
+
+  async decideSubstitution(substitutionId: string, accepted: boolean): Promise<void> {
+    const functions = getFunctions(this.firebaseService.getApp(), 'europe-west1');
+    const decide = httpsCallable<{ substitutionId: string; accepted: boolean }, { success: boolean }>(
+      functions, 'decideSubstitution');
+    await decide({ substitutionId, accepted });
+  }
+
+  async getUserSubstitutions(userId: string, userOrders?: Order[]): Promise<Substitution[]> {
+    const orders = userOrders ?? await this.getUserOrders(userId);
+    const substitutions: Substitution[] = [];
+    for (const order of orders) {
+      if (order.id) {
+        substitutions.push(...await this.getOrderSubstitutions(order.id));
+      }
+    }
+    return substitutions;
+  }
+
+  async getOrderSubstitutions(orderId: string): Promise<Substitution[]> {
+    const snapshot = await getDocs(query(
+      collection(this.firestore, 'substitutions'),
+      where('orderId', '==', orderId)
+    ));
+    return snapshot.docs.map(entry => {
+      const data = entry.data() as Record<string, any>;
+      return {
+        id: entry.id,
+        orderId: String(data['orderId'] ?? ''),
+        orderItemId: String(data['orderItemId'] ?? ''),
+        originalProductId: String(data['originalProductId'] ?? ''),
+        substitutionProductId: String(data['substitutionProductId'] ?? ''),
+        quantity: Number(data['quantity'] ?? 1),
+        price: Number(data['price'] ?? 0),
+        status: data['status'] ?? 'pending_customer'
+      };
+    });
   }
 
   /**
@@ -117,31 +212,6 @@ export class OrdersService {
   }
 
   /**
-   * Update order status (admin only)
-   */
-  async updateOrderStatus(orderId: string, status: Order['status']): Promise<void> {
-    try {
-      const orderRef = doc(this.firestore, 'orders', orderId);
-      const currentOrder = await this.getOrder(orderId);
-      if (!currentOrder || !this.canTransition(currentOrder.status, status)) {
-        throw new Error(`Invalid order transition: ${currentOrder?.status} -> ${status}`);
-      }
-      const statusHistory = [
-        ...(currentOrder?.statusHistory || []),
-        { status, at: Timestamp.now() }
-      ];
-      await updateDoc(orderRef, {
-        status: status,
-        statusHistory,
-        updatedAt: Timestamp.now()
-      });
-    } catch (error: any) {
-      console.error('Error updating order status:', error);
-      throw new Error('Failed to update order status');
-    }
-  }
-
-  /**
    * Get order by id
    */
   async getOrder(orderId: string): Promise<Order | null> {
@@ -185,19 +255,34 @@ export class OrdersService {
       userEmail: data['userEmail'] ?? user?.['email'] ?? '',
       userName: data['userName'] ?? user?.['name'] ?? data['userId'] ?? 'Unknown customer',
       items: items.map((item: Record<string, any>) => ({
+        itemId: item['itemId'],
         productId: item['productId'] ?? item['productID'] ?? '',
         productName: item['productName'] ?? item['name'] ?? 'Product',
         price: Number(item['price'] ?? 0),
         quantity: Number(item['quantity'] ?? item['unit'] ?? 1),
+        fulfilledQuantity: item['fulfilledQuantity'] == null
+          ? undefined : Number(item['fulfilledQuantity']),
+        shortageQuantity: item['shortageQuantity'] == null
+          ? undefined : Number(item['shortageQuantity']),
+        reservedQuantity: item['reservedQuantity'] == null
+          ? undefined : Number(item['reservedQuantity']),
+        substitutionProductId: item['substitutionProductId'],
+        substitutionQuantity: item['substitutionQuantity'] == null
+          ? undefined : Number(item['substitutionQuantity']),
+        substitutionPrice: item['substitutionPrice'] == null
+          ? undefined : Number(item['substitutionPrice']),
         image: item['image'] ?? item['imgUrl'],
         producerId: item['producerId']
+        , packed: item['packed'] === true
       })),
       totalPrice: Number(data['totalPrice'] ?? 0),
       status,
       fulfillment: data['fulfillment'] ?? (data['deliveryZoneId'] ? 'delivery' : 'pickup'),
       fulfillmentPoint: data['fulfillmentPoint'] ?? data['pickupPointId'] ?? data['deliveryZoneId'],
+      timeSlotId: data['timeSlotId'] ?? '',
       deliveryAddress: data['deliveryAddress'] ?? '',
       customerNote: data['customerNote'] ?? '',
+      idempotencyKey: data['idempotencyKey'],
       statusHistory: (data['statusHistory'] ?? []).map((event: Record<string, any>) => ({
         ...event,
         status: this.normalizeStatus(event['status']),
@@ -257,25 +342,6 @@ export class OrdersService {
     };
 
     return statusMap[status ?? ''] ?? 'submitted';
-  }
-
-  private canTransition(from: Order['status'], to: Order['status']): boolean {
-    const transitions: Record<Order['status'], Order['status'][]> = {
-      draft: ['submitted', 'cancelled'],
-      submitted: ['inventory_reserved', 'rejected', 'cancelled'],
-      inventory_reserved: ['confirmed'],
-      confirmed: ['processing', 'cancelled'],
-      processing: ['substitution_required', 'packed', 'cancelled'],
-      substitution_required: ['processing'],
-      packed: ['ready_for_pickup', 'out_for_delivery'],
-      ready_for_pickup: ['completed'],
-      out_for_delivery: ['completed'],
-      completed: [],
-      cancelled: [],
-      rejected: []
-    };
-
-    return transitions[from]?.includes(to) ?? false;
   }
 
   private getOrderTime(order: Order): number {

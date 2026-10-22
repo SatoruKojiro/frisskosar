@@ -68,6 +68,7 @@
             <!-- Order History -->
             <div class="profile-card card">
                 <h2>{{ 'profile.orderHistory' | t }}</h2>
+                <p *ngIf="orderActionError()" class="notification-error">{{ orderActionError() }}</p>
                 
                 <p *ngIf="isLoadingOrders()" class="loading-text">{{ 'profile.loadingOrders' | t }}</p>
 
@@ -94,6 +95,13 @@
                             </div>
                             <div class="order-total">
                                 <strong>{{ 'cart.total' | t }}: {{ order.totalPrice | currency:'HUF':'symbol-narrow':'1.0-0' }}</strong>
+                                <button *ngIf="['inventory_reserved', 'confirmed', 'processing'].includes(order.status)"
+                                        class="btn btn-secondary"
+                                        type="button"
+                                        [disabled]="cancellingOrderId() === order.id"
+                                        (click)="cancelOrder(order)">
+                                    {{ cancellingOrderId() === order.id ? 'Lemondás...' : 'Rendelés lemondása' }}
+                                </button>
                             </div>
                             <div class="status-timeline" *ngIf="order.statusHistory?.length">
                                 <div class="timeline-step" *ngFor="let event of order.statusHistory">
@@ -111,6 +119,27 @@
                 </div>
             </div>
 
+            <div class="profile-card card" *ngIf="substitutions().length > 0">
+                <h2>Helyettesítési javaslatok</h2>
+                <div *ngFor="let substitution of substitutions()" class="substitution-card">
+                    <div class="substitution-card__header">
+                        <strong>{{ substitution.quantity }} db helyettesítési javaslat</strong>
+                        <span class="substitution-price">{{ substitution.price | currency:'HUF':'symbol-narrow':'1.0-0' }} / db</span>
+                    </div>
+                    <p class="substitution-card__text">A termelő a hiányzó mennyiség pótlására ezt a terméket javasolja.</p>
+                    <div class="substitution-actions" *ngIf="substitution.status === 'pending_customer'; else substitutionStatus">
+                        <button class="btn btn-primary" type="button" (click)="decideSubstitution(substitution, true)">Elfogadom</button>
+                        <button class="btn btn-secondary" type="button" (click)="decideSubstitution(substitution, false)">Csak a hiányzó részt hagyom el</button>
+                        <button class="btn btn-danger" type="button"
+                                *ngIf="orders().find(order => order.id === substitution.orderId) as substitutionOrder"
+                                (click)="cancelOrder(substitutionOrder)">
+                            Teljes rendelés lemondása
+                        </button>
+                    </div>
+                    <ng-template #substitutionStatus><span class="substitution-status">{{ substitution.status }}</span></ng-template>
+                </div>
+            </div>
+
             <div class="profile-card card" *ngIf="notifications().length > 0">
                 <h2>{{ 'profile.notifications' | t }}</h2>
                 <div class="notification-list">
@@ -120,6 +149,7 @@
                             {{ ('status.' + notification.status) | t }}</p>
                         <time>{{ notification.at | date:'short' }}</time>
                     </div>
+
                 </div>
             </div>
         </div>

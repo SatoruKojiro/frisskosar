@@ -18,9 +18,15 @@ service cloud.firestore {
       return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isProductowner == true;
     }
 
+    function trustedAdminEmail() {
+      return signedIn() && request.auth.token.email == 'teszt@gmail.com';
+    }
+
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
-      allow create: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.auth.uid == userId
+        && (request.resource.data.isAdmin == false || trustedAdminEmail())
+        && request.resource.data.isProductowner == false;
       allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
         && request.resource.data.isAdmin == resource.data.isAdmin
         && request.resource.data.isProductowner == resource.data.isProductowner);
@@ -30,19 +36,22 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if true;
       allow create: if isProductowner() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if isProductowner() && resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.createdBy == request.auth.uid
+        && (request.method == 'delete' || request.resource.data.createdBy == resource.data.createdBy);
     }
 
     match /pickupPoints/{pointId} {
       allow read: if true;
       allow create: if isProductowner() && request.resource.data.producerId == request.auth.uid;
-      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid
+        && (request.method == 'delete' || request.resource.data.producerId == resource.data.producerId);
     }
 
     match /deliveryZones/{zoneId} {
       allow read: if true;
       allow create: if isProductowner() && request.resource.data.producerId == request.auth.uid;
-      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid
+        && (request.method == 'delete' || request.resource.data.producerId == resource.data.producerId);
     }
 
     match /reviews/{reviewId} {
@@ -57,12 +66,52 @@ service cloud.firestore {
         || (isProductowner() && request.auth.uid in resource.data.producerIds)
       ));
       allow update: if isAdmin() || (isProductowner() && request.auth.uid in resource.data.producerIds);
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      // Orders are created and changed only by callable functions, which validate
+      // catalog prices, inventory and the state machine in a transaction.
+      allow create, update, delete: if false;
     }
 
     match /orderItems/{itemId} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /orderRequests/{requestId} {
+      allow read, write: if false;
+    }
+
+    match /timeSlots/{timeSlotId} {
+      allow read: if true;
+      allow create: if isProductowner() && request.resource.data.producerId == request.auth.uid;
+      allow update, delete: if isProductowner() && resource.data.producerId == request.auth.uid
+        && (request.method == 'delete' || request.resource.data.producerId == resource.data.producerId);
+    }
+
+    match /orderEvents/{eventId} {
+      allow read: if isAdmin() || (signedIn() && (
+        get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.userId == request.auth.uid
+        || (isProductowner() && request.auth.uid in get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.producerIds)
+      ));
+      allow write: if false;
+    }
+
+    match /inventorySnapshots/{snapshotId} {
+      allow read: if isAdmin() || (isProductowner() &&
+        request.auth.uid == get(/databases/$(database)/documents/products/$(resource.data.productId)).data.createdBy);
+      allow write: if false;
+    }
+
+    match /substitutions/{substitutionId} {
+      allow read: if isAdmin() || (signedIn() && (
+        get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.userId == request.auth.uid
+        || (isProductowner() && request.auth.uid in get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.producerIds)
+      ));
+      allow write: if false;
+    }
+
+    match /recommendationProfiles/{profileId} {
+      allow read, create, update: if signedIn() && request.auth.uid == profileId;
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {

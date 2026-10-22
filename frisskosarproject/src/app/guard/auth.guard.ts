@@ -9,7 +9,9 @@ export class AuthGuard implements CanActivate {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  canActivate(route: ActivatedRouteSnapshot): boolean {
+  async canActivate(route: ActivatedRouteSnapshot): Promise<boolean> {
+    await this.authService.waitUntilReady();
+
     if (!this.authService.isLoggedIn()) {
       this.router.navigate(['/login']);
       return false;

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { addDoc, collection, deleteDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
 import { FirebaseService } from './firebase.service';
 import { AuthService } from './auth.service';
+import { TimeSlot } from '../models/order.model';
 
 export interface LogisticsOption {
   id: string;
@@ -23,6 +24,46 @@ export class LogisticsService {
 
   async getDeliveryZones(): Promise<LogisticsOption[]> {
     return this.getOptions('deliveryZones');
+  }
+
+  async getTimeSlots(): Promise<TimeSlot[]> {
+    try {
+      const snapshot = await getDocs(collection(this.firestore, 'timeSlots'));
+      return snapshot.docs
+        .map(entry => {
+          const data = entry.data() as Record<string, unknown>;
+          const label = String(data['label'] ?? data['name'] ?? '').trim();
+          const parsedRange = this.parseTimeRange(label);
+          const startTime = this.normalizeTime(
+            data['startTime'] ?? data['start'] ?? parsedRange?.start ?? '');
+          const endTime = this.normalizeTime(
+            data['endTime'] ?? data['end'] ?? parsedRange?.end ?? '');
+          return {
+            id: entry.id,
+            producerId: typeof data['producerId'] === 'string' ? data['producerId'] : undefined,
+            label: label || undefined,
+            startTime,
+            endTime,
+            active: data['active'] !== false && data['enabled'] !== false
+          };
+        })
+        .filter(slot => slot.active && slot.startTime && slot.endTime)
+        .sort((left, right) => left.startTime.localeCompare(right.startTime));
+    } catch (error) {
+      console.warn('Unable to load time slots:', error);
+      return [];
+    }
+  }
+
+  private parseTimeRange(value: string): { start: string; end: string } | null {
+    const match = value.match(/(\d{1,2}:\d{2})\s*(?:-|–|—|to)\s*(\d{1,2}:\d{2})/i);
+    return match ? { start: match[1], end: match[2] } : null;
+  }
+
+  private normalizeTime(value: unknown): string {
+    const text = String(value ?? '').trim();
+    const match = text.match(/^(\d{1,2}):(\d{2})/);
+    return match ? `${match[1].padStart(2, '0')}:${match[2]}` : '';
   }
 
   async getProducerOptions(collectionName: 'pickupPoints' | 'deliveryZones'): Promise<LogisticsOption[]> {

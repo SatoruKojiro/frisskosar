@@ -79,6 +79,13 @@
                     <input *ngIf="(fulfillment === 'pickup' && pickupPoints().length === 0) || (fulfillment === 'delivery' && deliveryZones().length === 0)"
                         id="fulfillment-point" type="text" [(ngModel)]="fulfillmentPoint"
                         [placeholder]="'cart.fulfillmentPointPlaceholder' | t">
+                    <label for="time-slot">{{ 'cart.timeSlot' | t }}</label>
+                    <select id="time-slot" [(ngModel)]="timeSlotId" required>
+                        <option value="">{{ timeSlots().length ? ('cart.timeSlotPlaceholder' | t) : ('cart.timeSlotUnavailable' | t) }}</option>
+                        <option *ngFor="let slot of timeSlots()" [value]="slot.id">
+                            {{ slot.label || (slot.startTime + ' – ' + slot.endTime) }}
+                        </option>
+                    </select>
                     <label for="customer-note">{{ 'cart.customerNote' | t }}</label>
                     <textarea id="customer-note" rows="3" [(ngModel)]="customerNote"
                         [placeholder]="'cart.customerNotePlaceholder' | t"></textarea>

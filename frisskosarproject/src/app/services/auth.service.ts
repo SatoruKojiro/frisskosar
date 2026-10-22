@@ -39,6 +39,10 @@ export class AuthService {
   currentUser = signal<UserData | null>(null);
   isLoggedIn = signal(false);
   isLoading = signal(true);
+  private authReadyResolve!: () => void;
+  private authReady = new Promise<void>((resolve) => {
+    this.authReadyResolve = resolve;
+  });
 
   constructor() {
     this.auth = getAuth(this.firebaseService.getApp());
@@ -65,27 +69,34 @@ export class AuthService {
         this.currentUser.set(profileData);
         this.isLoggedIn.set(true);
 
-        await this.syncUserProfile(profileData);
+        try {
+          await this.syncUserProfile(profileData);
+        } catch (error) {
+          console.warn('User profile synchronization failed:', error);
+        }
 
-        // Try to enrich the auth state with Firestore profile data, but do not
-        // treat a Firestore failure as an auth failure.
-        this.getUserData(authUser.uid)
-          .then((userData) => {
-            this.currentUser.set({
-              ...userData,
-              isAdmin: userData.isAdmin || isAdminUser,
-              isProductowner: Boolean(userData.isProductowner)
-            });
-          })
-          .catch((error) => {
-            console.warn('User profile unavailable, using auth state only:', error);
+        // Wait for the Firestore role before guards evaluate protected routes.
+        try {
+          const userData = await this.getUserData(authUser.uid);
+          this.currentUser.set({
+            ...userData,
+            isAdmin: userData.isAdmin || isAdminUser,
+            isProductowner: Boolean(userData.isProductowner)
           });
+        } catch (error) {
+          console.warn('User profile unavailable, using auth state only:', error);
+        }
       } else {
         this.currentUser.set(null);
         this.isLoggedIn.set(false);
       }
       this.isLoading.set(false);
+      this.authReadyResolve();
     });
+  }
+
+  async waitUntilReady(): Promise<void> {
+    await this.authReady;
   }
 
   /**
@@ -223,6 +234,12 @@ export class AuthService {
     };
 
     await setDoc(userRef, mergedData);
+    await setDoc(doc(this.firestore, 'recommendationProfiles', profileData.uid), {
+      userId: profileData.uid,
+      preferences: existingData?.preferences ?? [],
+      preferredProducts: existingData?.preferredProducts ?? [],
+      updatedAt: new Date()
+    }, { merge: true });
   }
 
   /**

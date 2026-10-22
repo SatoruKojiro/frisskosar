@@ -178,6 +178,29 @@
     margin-top: 1rem;
 }
 
+.substitution-card {
+    display: grid;
+    gap: .75rem;
+    padding: 1.25rem;
+    margin-top: 1rem;
+    background: #fffdf5;
+    border: 1px solid #d9e99a;
+    border-left: .35rem solid var(--farm-fresh-green);
+    border-radius: .5rem;
+}
+.substitution-card__header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--farm-dark-green);
+}
+.substitution-card__text { margin: 0; color: var(--farm-text-light); }
+.substitution-price { font-weight: 700; white-space: nowrap; }
+.substitution-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.substitution-actions .btn { margin-top: 0; }
+.btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.substitution-status { color: var(--farm-text-light); font-weight: 600; }
+
 @media (max-width: 768px) {
     .profile-section {
         padding: 2rem 1rem;

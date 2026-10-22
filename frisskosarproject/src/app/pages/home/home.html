@@ -23,8 +23,8 @@
 <!-- Featured Products -->
 <section class="featured-section section">
   <div class="container">
-    <h2>{{ 'home.featuredTitle' | t }}</h2>
-    <p class="section-subtitle">{{ 'home.featuredSubtitle' | t }}</p>
+    <h2>{{ 'home.seasonalProducts' | t }}</h2>
+    <p class="section-subtitle">{{ 'home.seasonalProductsSubtitle' | t }}</p>
 
     <div *ngIf="featuredProducts().length > 0; else noFeaturedProducts" class="products-grid">
       <div *ngFor="let product of featuredProducts()" class="product-card card">
@@ -49,6 +49,46 @@
         <p>{{ 'home.noProducts' | t }}</p>
       </div>
     </ng-template>
+  </div>
+</section>
+
+<section class="featured-section section" *ngIf="weeklyProducts().length > 0">
+  <div class="container">
+    <h2>{{ 'home.weeklyRecommendations' | t }}</h2>
+    <p class="section-subtitle">{{ 'home.weeklyRecommendationsSubtitle' | t }}</p>
+    <div class="products-grid">
+      <div *ngFor="let product of weeklyProducts()" class="product-card card">
+        <div class="product-image"><img [src]="product.image" [alt]="product.name" loading="lazy"></div>
+        <div class="product-info">
+          <h3>{{ product.name }}</h3>
+          <p class="description">{{ product.description }}</p>
+          <div class="product-footer">
+            <span class="price">{{ product.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+            <button (click)="addToCart(product)" class="btn btn-primary">{{ 'home.addToCart' | t }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="featured-section section" *ngIf="othersProducts().length > 0">
+  <div class="container">
+    <h2>{{ 'home.othersBought' | t }}</h2>
+    <p class="section-subtitle">{{ 'home.othersBoughtSubtitle' | t }}</p>
+    <div class="products-grid">
+      <div *ngFor="let product of othersProducts()" class="product-card card">
+        <div class="product-image"><img [src]="product.image" [alt]="product.name" loading="lazy"></div>
+        <div class="product-info">
+          <h3>{{ product.name }}</h3>
+          <p class="description">{{ product.description }}</p>
+          <div class="product-footer">
+            <span class="price">{{ product.price | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
+            <button (click)="addToCart(product)" class="btn btn-primary">{{ 'home.addToCart' | t }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

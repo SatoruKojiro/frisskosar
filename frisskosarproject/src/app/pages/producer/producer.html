@@ -62,10 +62,79 @@
           <div>
             <strong>#{{ order.id?.substring(0, 8) }}</strong>
             <span>{{ order.userName }} · {{ 'producer.items' | t:{ count: order.items.length } }} · {{ order.totalPrice | currency:'HUF':'symbol-narrow':'1.0-0' }}</span>
-            <span *ngIf="order.fulfillment === 'delivery'">{{ 'producer.delivery' | t }}: {{ order.deliveryAddress }}</span>
-            <span *ngIf="order.fulfillment === 'pickup'">{{ 'producer.pickup' | t }}: {{ order.fulfillmentPoint }}</span>
+            <div class="order-details">
+              <strong>{{ 'producer.fulfillmentDetails' | t }}</strong>
+              <span *ngIf="order.fulfillment === 'delivery'">
+                {{ 'producer.deliveryZoneAddress' | t }}: {{ fulfillmentPointLabel(order) || ('producer.notProvided' | t) }}
+              </span>
+              <span *ngIf="order.fulfillment === 'delivery'">
+                {{ 'producer.deliveryAddress' | t }}: {{ order.deliveryAddress || ('producer.notProvided' | t) }}
+              </span>
+              <span *ngIf="order.fulfillment === 'pickup'">
+                {{ 'producer.pickupPoint' | t }}: {{ fulfillmentPointLabel(order) || ('producer.notProvided' | t) }}
+              </span>
+              <span *ngIf="order.timeSlotId">{{ 'producer.timeSlot' | t }}: {{ order.timeSlotId }}</span>
+              <span *ngIf="order.userEmail">{{ 'producer.customerEmail' | t }}: {{ order.userEmail }}</span>
+              <span *ngIf="order.customerNote">{{ 'producer.customerNote' | t }}: {{ order.customerNote }}</span>
+            </div>
+            <strong class="items-heading">{{ 'producer.packingItems' | t }}</strong>
+            <span *ngFor="let item of order.items; let itemIndex = index">
+              <label class="packing-item">
+                <span>
+                  <strong>{{ item.productName }} × {{ item.quantity }}</strong>
+                  <small>{{ (item.packed ? 'producer.prepared' : 'producer.notPrepared') | t }}</small>
+                  <small *ngIf="item.shortageQuantity">{{ 'producer.shortage' | t:{ count: item.shortageQuantity } }}</small>
+                </span>
+              </label>
+              <ng-container *ngIf="item.itemId && order.status === 'processing'">
+                <input type="number" min="0" [max]="item.quantity"
+                  [(ngModel)]="packedQuantity[item.itemId]" [name]="'packed-' + item.itemId"
+                  [placeholder]="'producer.preparedQuantityPlaceholder' | t" [disabled]="item.packed">
+                <button class="action-btn edit" type="button" [disabled]="item.packed"
+                  (click)="confirmPacked(order, item, itemIndex)">
+                  {{ 'producer.markPrepared' | t }}
+                </button>
+                <small *ngIf="packingErrors[item.itemId]" class="form-error">
+                  {{ packingErrors[item.itemId] }}
+                </small>
+                <input type="number" min="0" [max]="item.quantity"
+                  [(ngModel)]="shortageAvailable[item.itemId]" [name]="'available-' + item.itemId"
+                  [placeholder]="'producer.shortageAvailablePlaceholder' | t">
+                <button class="action-btn delete" type="button"
+                  (click)="reportShortage(order, item, itemIndex)">
+                  {{ 'producer.reportShortage' | t }}
+                </button>
+              </ng-container>
+              <ng-container *ngIf="item.itemId && order.status === 'substitution_required'">
+                <input type="number" min="1" [max]="item.shortageQuantity || 0"
+                  [(ngModel)]="substitutionQuantity[item.itemId]" [name]="'substitution-quantity-' + item.itemId"
+                  [placeholder]="'producer.substitutionQuantityPlaceholder' | t">
+                <select [(ngModel)]="substitutionSelection[item.itemId]" [name]="'substitution-' + item.itemId">
+                  <option value="">{{ 'producer.substituteProduct' | t }}</option>
+                  <option *ngFor="let product of products()" [value]="product.id">{{ product.name }}</option>
+                </select>
+                <button class="action-btn edit" type="button" (click)="proposeSubstitution(order, item)">
+                  {{ 'producer.proposeSubstitution' | t }}
+                </button>
+              </ng-container>
+            </span>
           </div>
-          <span class="status-badge">{{ order.status }}</span>
+          <div class="order-actions">
+            <span class="status-badge">{{ statusLabel(order.status) }}</span>
+            <span *ngIf="isWaitingForCustomer(order)" class="waiting-badge">{{ 'producer.waitingCustomerResponse' | t }}</span>
+            <span *ngIf="order.status === 'processing' && !allItemsPacked(order)" class="waiting-badge">
+              {{ 'producer.markAllPrepared' | t }}
+            </span>
+            <button *ngFor="let nextStatus of nextStatuses(order)"
+                    class="action-btn edit"
+                    (click)="changeOrderStatus(order, nextStatus)">
+              {{ statusLabel(nextStatus) }}
+            </button>
+            <button *ngIf="canRollback(order)" class="action-btn undo"
+                    (click)="rollbackStatus(order)">
+              {{ 'producer.undoStatus' | t }}
+            </button>
+          </div>
         </article>
       </div>
       <ng-template #noOrders><p class="empty-state">{{ 'producer.noOrders' | t }}</p></ng-template>

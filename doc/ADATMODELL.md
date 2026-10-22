@@ -14,6 +14,7 @@
 - `timeSlots` – A rendelés átvételéhez vagy kiszállításához választható időpontokat tárolja.
 - `substitutions` – A nem elérhető termékek helyettesítésére vonatkozó lehetőségeket és döntéseket rögzíti.
 - `recommendationProfiles` – A felhasználók vásárlási szokásai alapján létrehozott ajánlási profilokat tartalmazza.
+- `orderRequests` – A vásárló és az idempotency kulcs egyedi párját az elkészült rendeléshez köti.
 
 ## 2. Fő kapcsolatok
 
@@ -22,6 +23,27 @@
 - Egy `product` több `inventorySnapshot` és `review` rekordhoz kapcsolódhat.
 - Egy `order` kapcsolódhat `pickupPoint`, `deliveryZone` és `timeSlot` rekordokhoz.
 - Egy `orderItem` opcionálisan `substitution` rekordokhoz kötődhet.
+
+### Epic 3 megvalósítási invariánsok
+
+- A rendelés `items` mezője a rendelés létrehozásakor a `products` aktuális `name`, `price`,
+  `image` és termelői adataiból készül; a kliens által küldött ár és végösszeg nem mérvadó.
+- A `totalPrice` a szerveren, a pillanatképekből számított összeg. A későbbi katalógusár-változás
+  nem módosítja a korábban vállalt rendelést.
+- A `products.stockQuantity` csökkentése és az `orders` létrehozása egy Firestore tranzakció.
+  Az `orderRequests/{userId}_{idempotencyKey}` rekord megakadályozza az ismételt foglalást.
+- Az `orderItem.packed` tételenként rögzíti az összekészítést. A lemondás ugyanabban a
+  tranzakcióban, egyszeri `cancelled` átmenettel adja vissza a készletet.
+- A kliens közvetlenül nem írhat `orders`, `orderItems` vagy `orderRequests` dokumentumot;
+  a jogosultság- és állapotellenőrzést callable Functions végzik.
+- Az `orders` létrehozásakor a szerver külön `orderItems`, `orderEvents` és
+  `inventorySnapshots` dokumentumokat is létrehoz. Így a rendelési pillanatkép,
+  az állapotnapló és a készletmozgás külön is lekérdezhető.
+- A `timeSlots` aktív rekordjai a kosárban választhatók, a rendelés `timeSlotId` mezője
+  pedig megőrzi a választást.
+- A `substitutions` rekordok termelői javaslatot és vásárlói döntést tárolnak.
+- A `recommendationProfiles/{userId}` rekord preferenciái alapján a heti ajánló
+  készletben lévő termékeket rangsorol; a heti ajánló nem foglal készletet.
 
 ## 3. Adatmodell diagram
 

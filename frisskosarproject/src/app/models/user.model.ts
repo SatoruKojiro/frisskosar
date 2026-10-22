@@ -7,4 +7,6 @@ export interface UserData {
   createdAt?: Date;
   acceptedTermsAt?: Date;
   acceptedPrivacyAt?: Date;
+  preferences?: string[];
+  preferredProducts?: string[];
 }

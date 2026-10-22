@@ -39,6 +39,12 @@ export class Producer implements OnInit {
   newProduct: Omit<Product, 'id'> = this.emptyProduct();
   newPickupPoint = { name: '', description: '' };
   newDeliveryZone = { name: '', description: '' };
+  substitutionSelection: Record<string, string> = {};
+  substitutionQuantity: Record<string, number> = {};
+  packedQuantity: Record<string, number> = {};
+  packingErrors: Record<string, string> = {};
+  pendingSubstitutionOrders = signal<Set<string>>(new Set());
+  shortageAvailable: Record<string, number> = {};
 
   private syncOwnedProducts = effect(() => {
     const uid = this.authService.currentUser()?.uid;
@@ -57,7 +63,20 @@ export class Producer implements OnInit {
   }
 
   private async loadOrders(producerId: string): Promise<void> {
-    this.orders.set(await this.ordersService.getProducerOrders(producerId));
+    const orders = await this.ordersService.getProducerOrders(producerId);
+    this.orders.set(orders);
+    const pending = new Set<string>();
+    for (const order of orders.filter(entry => entry.id)) {
+      const substitutions = await this.ordersService.getOrderSubstitutions(order.id!);
+      if (substitutions.some(entry => entry.status === 'pending_customer')) {
+        pending.add(order.id!);
+      }
+    }
+    this.pendingSubstitutionOrders.set(pending);
+  }
+
+  isWaitingForCustomer(order: Order): boolean {
+    return !!order.id && this.pendingSubstitutionOrders().has(order.id);
   }
 
   private async loadLogistics(): Promise<void> {
@@ -120,7 +139,9 @@ export class Producer implements OnInit {
 
   private getErrorMessage(error: unknown): string {
     const firebaseError = error as { code?: string; message?: string };
-    return firebaseError.message || firebaseError.code || this.languageService.t('msg.producer.saveFailed');
+    return firebaseError.message && firebaseError.message !== 'INTERNAL'
+      ? firebaseError.message
+      : firebaseError.code || this.languageService.t('msg.producer.saveFailed');
   }
 
   async deleteProduct(product: Product): Promise<void> {
@@ -144,6 +165,126 @@ export class Producer implements OnInit {
     if (confirm(this.languageService.t('msg.producer.deleteOption', { name: option.name }))) {
       await this.logisticsService.deleteProducerOption(type, option.id);
       await this.loadLogistics();
+    }
+  }
+
+  nextStatuses(order: Order): Order['status'][] {
+    const next: Record<Order['status'], Order['status'][]> = {
+      draft: [], submitted: [], inventory_reserved: ['confirmed'], confirmed: ['processing'],
+      processing: this.allItemsPacked(order) ? ['packed'] : [],
+      substitution_required: [],
+      packed: ['ready_for_pickup', 'out_for_delivery'],
+      ready_for_pickup: ['completed'], out_for_delivery: ['completed'], completed: [],
+      cancelled: [], rejected: []
+    };
+    return next[order.status] ?? [];
+  }
+
+  allItemsPacked(order: Order): boolean {
+    return order.items.length > 0
+      && order.items.every(item => item.quantity <= 0 || item.packed === true);
+  }
+
+  fulfillmentPointLabel(order: Order): string {
+    const pointId = order.fulfillmentPoint ?? '';
+    const options = order.fulfillment === 'pickup' ? this.pickupPoints() : this.deliveryZones();
+    const option = options.find(entry => entry.id === pointId);
+    return option ? `${option.name}${option.description ? ` (${option.description})` : ''}` : pointId;
+  }
+
+  statusLabel(status: Order['status']): string {
+    return this.languageService.t(`status.${status}`);
+  }
+
+  async changeOrderStatus(order: Order, status: Order['status']): Promise<void> {
+    try {
+      await this.ordersService.updateOrderStatus(order.id!, status);
+      await this.loadOrders(this.authService.currentUser()!.uid);
+    } catch (error) {
+      console.error('Error changing order status:', error);
+    }
+  }
+
+  canRollback(order: Order): boolean {
+    return ['confirmed', 'processing', 'packed', 'ready_for_pickup', 'out_for_delivery']
+      .includes(order.status);
+  }
+
+  async rollbackStatus(order: Order): Promise<void> {
+    if (!this.canRollback(order) || !confirm('Visszavonod az utolsó állapotváltást?')) {
+      return;
+    }
+    try {
+      await this.ordersService.rollbackOrderStatus(order.id!);
+      await this.loadOrders(this.authService.currentUser()!.uid);
+    } catch (error) {
+      console.error('Error rolling back order status:', error);
+    }
+  }
+
+  async setItemPacked(order: Order, itemIndex: number, packed: boolean): Promise<void> {
+    try {
+      await this.ordersService.updateOrderItemPacking(order.id!, itemIndex, packed);
+      await this.loadOrders(this.authService.currentUser()!.uid);
+    } catch (error) {
+      console.error('Error updating packed item:', error);
+      const item = order.items[itemIndex];
+      const itemKey = item?.itemId ?? item?.productId;
+      if (itemKey) {
+        this.packingErrors[itemKey] = this.getErrorMessage(error);
+      }
+    }
+  }
+
+  async confirmPacked(order: Order, item: Order['items'][number], itemIndex: number): Promise<void> {
+    const itemKey = item.itemId ?? item.productId;
+    const packedQuantity = Number(this.packedQuantity[itemKey]);
+    if (!Number.isInteger(packedQuantity) || packedQuantity !== item.quantity) {
+      this.packingErrors[itemKey] = `A teljes rendelési mennyiséget kell megadni: ${item.quantity} db.`;
+      console.error('Invalid packed quantity', {
+        orderId: order.id,
+        itemIndex,
+        packedQuantity,
+        requiredQuantity: item.quantity
+      });
+      return;
+    }
+    delete this.packingErrors[itemKey];
+    await this.setItemPacked(order, itemIndex, true);
+  }
+
+  async reportShortage(order: Order, item: Order['items'][number], itemIndex: number): Promise<void> {
+    const availableQuantity = Number(this.shortageAvailable[item.itemId ?? item.productId]);
+    if (!Number.isInteger(availableQuantity) || availableQuantity < 0 || availableQuantity > item.quantity) {
+      console.error('Invalid available quantity for shortage report');
+      return;
+    }
+    try {
+      await this.ordersService.reportItemShortage(order.id!, itemIndex, availableQuantity);
+      await this.loadOrders(this.authService.currentUser()!.uid);
+    } catch (error) {
+      console.error('Error reporting item shortage:', error);
+    }
+  }
+
+  async proposeSubstitution(order: Order, item: Order['items'][number]): Promise<void> {
+    const productId = this.substitutionSelection[item.itemId ?? item.productId];
+    const quantity = Number(this.substitutionQuantity[item.itemId ?? item.productId]);
+    if (!productId || !item.itemId || !Number.isInteger(quantity)
+      || quantity < 1 || quantity > (item.shortageQuantity ?? 0)) {
+      console.error('Invalid substitution quantity', {
+        productId,
+        orderItemId: item.itemId,
+        quantity,
+        shortageQuantity: item.shortageQuantity
+      });
+      return;
+    }
+    try {
+      await this.ordersService.proposeSubstitution(order.id!, item.itemId, productId, quantity);
+      await this.loadOrders(this.authService.currentUser()!.uid);
+    } catch (error) {
+      console.error('Error proposing substitution:', error);
     }
   }
 

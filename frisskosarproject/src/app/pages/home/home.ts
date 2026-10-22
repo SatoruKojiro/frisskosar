@@ -5,6 +5,8 @@ import { ProductsService, Product } from '../../services/products.service';
 import { CartService } from '../../services/cart.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ImageStorageService, StoredImage } from '../../services/image-storage.service';
+import { RecommendationService } from '../../services/recommendation.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -17,15 +19,25 @@ export class Home {
   private productsService = inject(ProductsService);
   private cartService = inject(CartService);
   private imageStorageService = inject(ImageStorageService);
+  private recommendationService = inject(RecommendationService);
+  private authService = inject(AuthService);
   private galleryRotationTimer: number | null = null;
 
   featuredProducts = this.productsService.featuredProducts;
   latestProduct = computed(() => this.featuredProducts()[0] ?? null);
   galleryImages = signal<StoredImage[]>([]);
   aboutGalleryImage = signal<StoredImage | null>(null);
+  weeklyProducts = this.recommendationService.weeklyProducts;
+  othersProducts = this.recommendationService.othersProducts;
 
   async ngOnInit() {
     await this.loadGalleryImage();
+    const user = this.authService.currentUser();
+    if (user && !user.isAdmin && !user.isProductowner) {
+      await this.recommendationService.loadWeeklyRecommendations();
+    } else {
+      this.recommendationService.clearRecommendations();
+    }
     if (typeof window === 'undefined') {
       return;
     }

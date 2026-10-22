@@ -15,6 +15,12 @@
 - `cancelled` – A rendelést megszakították vagy törölték.
 - `rejected` – A rendelés nem teljesíthető, például készlethiány vagy hibás adatok miatt.
 
+Az `inventory_reserved` állapotból a rendelés már vállalt rendelés: az ár- és mennyiség-
+pillanatkép a rendelésben marad. A vásárló `inventory_reserved`, `confirmed` vagy
+`processing` állapotig mondhatja le a rendelést. A lemondást kizárólag a szerver végzi,
+és csak egyszer növeli vissza a termék készletét. `packed` állapot után a készlet nem
+szabadítható fel lemondással.
+
 ## 2. Fő átmenetek
 
 - `draft` -> `submitted`
@@ -27,6 +33,15 @@
 - `ready_for_pickup` -> `completed`
 - `out_for_delivery` -> `completed`
 - megszakítási ág: `draft/submitted/confirmed/processing` -> `cancelled`
+
+Az állapotváltásokat az `updateOrderStatus` callable Function ellenőrzi. A termelő csak
+a saját `producerIds` listájában szereplő rendelést léptetheti, a vásárló csak a saját
+rendelését mondhatja le. Az összekészítés ettől külön, tételenkénti `packed` jelzővel
+követhető, így egy megszakadt folyamatnál látható, mely tételek készültek el.
+
+Minden létrehozott vagy megváltoztatott állapot külön `orderEvents` dokumentumot kap.
+A helyettesítési javaslat `substitution_required` állapotot hoz létre, a vásárló
+elfogadása vagy elutasítása pedig visszaviszi a rendelést `processing` állapotba.
 
 ## 3. Állapotgép diagram
 

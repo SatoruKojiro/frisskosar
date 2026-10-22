@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { OrdersService } from '../../services/orders.service';
 import { Order } from '../../models/order.model';
+import { Substitution } from '../../models/order.model';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { FormsModule } from '@angular/forms';
 import { PushNotificationService } from '../../services/push-notification.service';
@@ -22,6 +23,7 @@ export class Profile implements OnInit {
 
   currentUser = this.authService.currentUser;
   orders = signal<Order[]>([]);
+  substitutions = signal<Substitution[]>([]);
   notifications = computed(() => this.orders()
     .flatMap(order => (order.statusHistory || []).map(event => ({
       orderId: order.id,
@@ -36,6 +38,8 @@ export class Profile implements OnInit {
   profileError = signal('');
   profileSuccess = signal('');
   notificationError = signal('');
+  orderActionError = signal('');
+  cancellingOrderId = signal<string | null>(null);
   isEnablingNotifications = signal(false);
   notificationsEnabled = signal(false);
 
@@ -51,6 +55,9 @@ export class Profile implements OnInit {
   }
 
   async loadUserOrders() {
+    if (this.isLoadingOrders()) {
+      return;
+    }
     try {
       this.isLoadingOrders.set(true);
       const user = this.authService.currentUser();
@@ -58,6 +65,7 @@ export class Profile implements OnInit {
       if (user) {
         const userOrders = await this.ordersService.getUserOrders(user.uid);
         this.orders.set(userOrders);
+        this.substitutions.set(await this.ordersService.getUserSubstitutions(user.uid, userOrders));
       }
     } catch (error) {
       console.error('Error loading orders:', error);
@@ -101,6 +109,41 @@ export class Profile implements OnInit {
       this.profileError.set('profile.saveFailed');
     } finally {
       this.isSavingProfile.set(false);
+    }
+  }
+
+  async cancelOrder(order: Order): Promise<void> {
+    if (!order.id || this.cancellingOrderId()) {
+      return;
+    }
+
+    if (!confirm('Biztosan lemondod ezt a rendelést?')) {
+      return;
+    }
+
+    this.orderActionError.set('');
+    this.cancellingOrderId.set(order.id);
+    try {
+      await this.ordersService.cancelOrder(order.id);
+      await this.loadUserOrders();
+    } catch (error) {
+      console.error('Error cancelling order:', error);
+      const firebaseError = error as { message?: string; code?: string };
+      this.orderActionError.set(firebaseError.message || firebaseError.code || 'A rendelés lemondása sikertelen.');
+    } finally {
+      this.cancellingOrderId.set(null);
+    }
+  }
+
+  async decideSubstitution(substitution: Substitution, accepted: boolean): Promise<void> {
+    try {
+      await this.ordersService.decideSubstitution(substitution.id, accepted);
+      const user = this.authService.currentUser();
+      if (user) {
+        await this.loadUserOrders();
+      }
+    } catch (error) {
+      console.error('Error deciding substitution:', error);
     }
   }
 
@@ -176,4 +219,3 @@ export class Profile implements OnInit {
     return 0;
   }
 }
-
