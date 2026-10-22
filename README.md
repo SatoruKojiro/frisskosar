@@ -1,6 +1,8 @@
 # Helyi termelői zöldségrendelő rendszer - Első MVP összefoglaló
 
-A deployolt verzió: https://frisskosar--afrisskosar.europe-west4.hosted.app
+A deployolt verziók: 
+https://frisskosar--afrisskosar.europe-west4.hosted.app
+https://afrisskosar.web.app
 
 A helyi futtatáshoz eszközök: 
 - Git
