@@ -5,16 +5,23 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
-  "functions": {
-    "source": "functions",
-    "codebase": "default",
-    "ignore": [
-      "node_modules",
-      ".git",
-      "firebase-debug.log",
-      "firebase-debug.*.log"
-    ]
-  },
+  "functions": [
+    {
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "source": "functions",
+      "predeploy": [
+        "npm.cmd --prefix functions run lint",
+        "npm.cmd --prefix functions run build"
+      ]
+    }
+  ],
   "apphosting": {
     "backendId": "frisskosar",
     "rootDir": "/",
@@ -30,6 +37,23 @@
     "rules": "storage.rules"
   },
   "auth": {
-    "providers": {}
-  }
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "hosting": {
+    "public": "dist/Frisskosar/browser",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "extensions": {}
 }

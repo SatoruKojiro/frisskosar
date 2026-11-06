@@ -2,7 +2,7 @@ import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product, ProductsService } from '../../services/products.service';
-import { OrdersService } from '../../services/orders.service';
+import { InventorySnapshot, OrdersService } from '../../services/orders.service';
 import { ImageStorageService } from '../../services/image-storage.service';
 import { LogisticsOption, LogisticsService } from '../../services/logistics.service';
 import { AuthService } from '../../services/auth.service';
@@ -19,7 +19,7 @@ import { LanguageService } from '../../services/language.service';
   styleUrl: './producer.scss'
 })
 export class Producer implements OnInit {
-  private productsService = inject(ProductsService);
+  productsService = inject(ProductsService);
   private imageStorageService = inject(ImageStorageService);
   private logisticsService = inject(LogisticsService);
   private authService = inject(AuthService);
@@ -45,10 +45,17 @@ export class Producer implements OnInit {
   packingErrors: Record<string, string> = {};
   pendingSubstitutionOrders = signal<Set<string>>(new Set());
   shortageAvailable: Record<string, number> = {};
+  inventorySnapshots = signal<InventorySnapshot[]>([]);
+  isLoadingInventorySnapshots = signal(false);
+  inventorySnapshotError = signal('');
+  activeAuditTab = signal<'orders' | 'inventory'>('orders');
 
   private syncOwnedProducts = effect(() => {
     const uid = this.authService.currentUser()?.uid;
     this.products.set(this.productsService.products().filter(product => product.createdBy === uid));
+    if (uid && this.products().length && this.activeAuditTab() === 'inventory') {
+      this.loadInventorySnapshots();
+    }
   });
 
   private syncProducerOrders = effect(() => {
@@ -73,6 +80,29 @@ export class Producer implements OnInit {
       }
     }
     this.pendingSubstitutionOrders.set(pending);
+  }
+
+  private async loadInventorySnapshots(): Promise<void> {
+    if (this.isLoadingInventorySnapshots()) return;
+    this.isLoadingInventorySnapshots.set(true);
+    this.inventorySnapshotError.set('');
+    try {
+      const snapshots = await this.ordersService.getInventorySnapshots(this.products().map(product => product.id));
+      this.inventorySnapshots.set(snapshots);
+    } catch (error) {
+      console.error('Error loading inventory snapshots:', error);
+      this.inventorySnapshots.set([]);
+      this.inventorySnapshotError.set(this.getErrorMessage(error));
+    } finally {
+      this.isLoadingInventorySnapshots.set(false);
+    }
+  }
+
+  selectAuditTab(tab: 'orders' | 'inventory'): void {
+    this.activeAuditTab.set(tab);
+    if (tab === 'inventory' && this.products().length) {
+      void this.loadInventorySnapshots();
+    }
   }
 
   isWaitingForCustomer(order: Order): boolean {

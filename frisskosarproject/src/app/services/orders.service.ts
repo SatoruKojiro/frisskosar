@@ -13,6 +13,16 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 import { FirebaseService } from './firebase.service';
 import { Order, OrderItem, OrderStatus, Substitution } from '../models/order.model';
 
+export interface InventorySnapshot {
+  id: string;
+  productId: string;
+  orderId?: string;
+  quantity: number;
+  change: number;
+  reason: string;
+  createdAt: Date | any;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -209,6 +219,26 @@ export class OrdersService {
       console.error('Error fetching producer orders:', error);
       return [];
     }
+  }
+
+  async getInventorySnapshots(productIds: string[]): Promise<InventorySnapshot[]> {
+      const snapshots = await Promise.all([...new Set(productIds)].map(productId => getDocs(query(
+        collection(this.firestore, 'inventorySnapshots'),
+        where('productId', '==', productId)
+      ))));
+      return snapshots.flatMap(snapshot => snapshot.docs.map(entry => {
+        const data = entry.data() as Record<string, any>;
+        return {
+          id: entry.id,
+          productId: String(data['productId'] ?? ''),
+          orderId: data['orderId'],
+          quantity: Number(data['quantity'] ?? 0),
+          change: Number(data['change'] ?? 0),
+          reason: String(data['reason'] ?? ''),
+          createdAt: this.toDate(data['createdAt'])
+        };
+      })).sort((left, right) => this.getOrderTime({ createdAt: right.createdAt } as Order) -
+        this.getOrderTime({ createdAt: left.createdAt } as Order));
   }
 
   /**

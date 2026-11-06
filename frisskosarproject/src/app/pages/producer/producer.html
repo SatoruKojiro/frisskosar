@@ -56,8 +56,16 @@
     </div>
 
     <section class="panel orders-panel">
-      <h2>{{ 'producer.orders' | t }}</h2>
-      <div *ngIf="orders().length; else noOrders" class="items-list">
+      <div class="panel-heading">
+        <h2>{{ activeAuditTab() === 'orders' ? ('producer.orders' | t) : ('producer.inventoryAudit' | t) }}</h2>
+        <div class="audit-tabs" role="tablist">
+          <button type="button" class="action-btn" [class.active]="activeAuditTab() === 'orders'"
+                  (click)="selectAuditTab('orders')">{{ 'producer.orders' | t }}</button>
+          <button type="button" class="action-btn" [class.active]="activeAuditTab() === 'inventory'"
+                  (click)="selectAuditTab('inventory')">{{ 'producer.inventoryAudit' | t }}</button>
+        </div>
+      </div>
+      <div *ngIf="activeAuditTab() === 'orders' && orders().length" class="items-list">
         <article *ngFor="let order of orders()" class="item-row">
           <div>
             <strong>#{{ order.id?.substring(0, 8) }}</strong>
@@ -77,6 +85,16 @@
               <span *ngIf="order.userEmail">{{ 'producer.customerEmail' | t }}: {{ order.userEmail }}</span>
               <span *ngIf="order.customerNote">{{ 'producer.customerNote' | t }}: {{ order.customerNote }}</span>
             </div>
+            <details class="producer-timeline" *ngIf="order.statusHistory?.length">
+              <summary>{{ 'profile.orderTimeline' | t }}</summary>
+              <div class="status-timeline">
+                <div class="timeline-step" *ngFor="let event of order.statusHistory">
+                  <span class="timeline-dot"></span>
+                  <span><strong>{{ ('status.' + event.status) | t }}</strong><small *ngIf="event.note">{{ event.note }}</small></span>
+                  <time>{{ event.at | date:'short' }}</time>
+                </div>
+              </div>
+            </details>
             <strong class="items-heading">{{ 'producer.packingItems' | t }}</strong>
             <span *ngFor="let item of order.items; let itemIndex = index">
               <label class="packing-item">
@@ -137,7 +155,28 @@
           </div>
         </article>
       </div>
-      <ng-template #noOrders><p class="empty-state">{{ 'producer.noOrders' | t }}</p></ng-template>
+      <p *ngIf="activeAuditTab() === 'orders' && !orders().length" class="empty-state">{{ 'producer.noOrders' | t }}</p>
+      <div *ngIf="activeAuditTab() === 'inventory'" class="audit-log">
+        <p *ngIf="isLoadingInventorySnapshots()" class="empty-state">{{ 'producer.loadingInventoryAudit' | t }}</p>
+        <p *ngIf="inventorySnapshotError()" class="form-error">{{ inventorySnapshotError() }}</p>
+        <div class="audit-table-wrap">
+          <table class="audit-table" aria-live="polite">
+            <thead><tr><th>{{ 'producer.date' | t }}</th><th>{{ 'producer.product' | t }}</th><th>{{ 'producer.reason' | t }}</th><th>{{ 'producer.change' | t }}</th><th>{{ 'producer.quantity' | t }}</th></tr></thead>
+            <tbody>
+              <tr *ngIf="!isLoadingInventorySnapshots() && !inventorySnapshotError() && !inventorySnapshots().length">
+                <td colspan="5" class="empty-state">{{ 'producer.noInventoryAudit' | t }}</td>
+              </tr>
+              <tr *ngFor="let entry of inventorySnapshots()">
+              <td>{{ entry.createdAt | date:'short' }}</td>
+              <td>{{ productsService.getProductById(entry.productId)?.name || entry.productId }}</td>
+              <td>{{ entry.reason }}</td>
+              <td [class.audit-increase]="entry.change > 0" [class.audit-decrease]="entry.change < 0">{{ entry.change > 0 ? '+' : '' }}{{ entry.change }}</td>
+              <td>{{ entry.quantity }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </div>
 </section>

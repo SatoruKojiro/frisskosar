@@ -81,7 +81,7 @@ export class AuthService {
           this.currentUser.set({
             ...userData,
             isAdmin: userData.isAdmin || isAdminUser,
-            isProductowner: Boolean(userData.isProductowner)
+            isProductowner: Boolean(userData.isProductowner ?? (userData as UserData & { isProductOwner?: boolean }).isProductOwner)
           });
         } catch (error) {
           console.warn('User profile unavailable, using auth state only:', error);
@@ -266,7 +266,7 @@ export class AuthService {
         ...(userDoc.data() as UserData),
         uid: userDoc.id,
         isAdmin: Boolean(userDoc.data()['isAdmin']) || this.adminEmails.has(String(userDoc.data()['email'] ?? '')),
-        isProductowner: Boolean(userDoc.data()['isProductowner'])
+        isProductowner: Boolean(userDoc.data()['isProductowner'] ?? userDoc.data()['isProductOwner'])
       }));
     } catch (error) {
       console.error('Error loading users:', error);

@@ -88,7 +88,6 @@ Fő entitások:
 - orders,
 - orderItems,
 - orderEvents,
-- orderRequests,
 - reviews,
 - pickupPoints,
 - deliveryZones,

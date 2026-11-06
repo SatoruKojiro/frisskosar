@@ -103,13 +103,19 @@
                                     {{ cancellingOrderId() === order.id ? 'Lemondás...' : 'Rendelés lemondása' }}
                                 </button>
                             </div>
-                            <div class="status-timeline" *ngIf="order.statusHistory?.length">
-                                <div class="timeline-step" *ngFor="let event of order.statusHistory">
-                                    <span class="timeline-dot"></span>
-                                    <span>{{ ('status.' + event.status) | t }}</span>
-                                    <time>{{ event.at | date:'short' }}</time>
+                            <details class="timeline-details" *ngIf="order.statusHistory?.length">
+                                <summary>{{ 'profile.orderTimeline' | t }}</summary>
+                                <div class="status-timeline">
+                                    <div class="timeline-step" *ngFor="let event of order.statusHistory">
+                                        <span class="timeline-dot"></span>
+                                        <span>
+                                            <strong>{{ ('status.' + event.status) | t }}</strong>
+                                            <small *ngIf="event.note">{{ event.note }}</small>
+                                        </span>
+                                        <time>{{ event.at | date:'short' }}</time>
+                                    </div>
                                 </div>
-                            </div>
+                            </details>
                         </div>
                     </div>
                 </div>

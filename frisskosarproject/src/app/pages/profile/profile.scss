@@ -225,6 +225,29 @@
     border-top: 1px solid var(--farm-light-beige);
 }
 
+.timeline-details,
+.producer-timeline {
+    margin-top: 1rem;
+    border-top: 1px solid var(--farm-light-beige);
+    padding-top: .75rem;
+}
+
+.timeline-details summary,
+.producer-timeline summary {
+    cursor: pointer;
+    color: var(--farm-dark-green);
+    font-weight: 700;
+}
+
+.timeline-step > span:nth-child(2) {
+    display: grid;
+    gap: .15rem;
+}
+
+.timeline-step small {
+    color: var(--farm-text-light);
+}
+
 .timeline-step {
     display: grid;
     grid-template-columns: 0.6rem 1fr auto;

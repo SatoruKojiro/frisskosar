@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "build:prod": "npm --prefix Frisskosar run build:prod"
+  },
   "dependencies": {
     "firebase": "^12.18.0"
   }
