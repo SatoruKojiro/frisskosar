@@ -55,11 +55,22 @@ stateDiagram-v2
     submitted --> rejected: validáció vagy készlethiba
 
     inventory_reserved --> confirmed: rendelés visszaigazolva
+    inventory_reserved --> cancelled: vásárlói lemondás
     confirmed --> processing: komissiózás indul
     confirmed --> cancelled: admin/vásárlói megszakítás
 
-    processing --> substitution_required: hiányzó termék
-    substitution_required --> processing: helyettesítés elfogadva
+    processing --> substitution_required: hiányjelentés
+
+    state substitution_required {
+        [*] --> javaslat_kesz
+        javaslat_kesz --> pending_customer: javaslat elküldve
+        pending_customer --> accepted: vásárló elfogadja
+        pending_customer --> rejected: vásárló elutasítja
+        accepted --> [*]
+        rejected --> [*]
+    }
+
+    substitution_required --> processing: döntés és készletkorrekció
     processing --> packed: összekészítés kész
 
     packed --> ready_for_pickup: átvételre kész
