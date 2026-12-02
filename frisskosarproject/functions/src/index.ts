@@ -413,16 +413,18 @@ export const cancelOrder = onCall({region: "europe-west1"}, async (request) => {
       const item = orderItems[index];
       const data = productSnapshot.data() ?? {};
       const stockQuantity = Number(data.stockQuantity ?? data.stock ?? data.unit ?? 0);
+      const releasedQuantity = Number(item.reservedQuantity ?? item.fulfilledQuantity ?? item.quantity ?? 0);
+      const updatedStockQuantity = stockQuantity + releasedQuantity;
       transaction.update(itemRefs[index], {
-        stockQuantity: stockQuantity + Number(item.reservedQuantity ?? item.fulfilledQuantity ?? item.quantity ?? 0),
+        stockQuantity: updatedStockQuantity,
         inStock: true,
         updatedAt: Timestamp.now(),
       });
       transaction.set(db.collection("inventorySnapshots").doc(), {
         productId: item.productId ?? item.productID,
         orderId,
-        quantity: stockQuantity + Number(item.quantity ?? 0),
-        change: Number(item.reservedQuantity ?? item.fulfilledQuantity ?? item.quantity ?? 0),
+        quantity: updatedStockQuantity,
+        change: releasedQuantity,
         reason: "order_cancelled",
         createdAt: Timestamp.now(),
       });
