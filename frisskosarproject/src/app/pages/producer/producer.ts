@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product, ProductsService } from '../../services/products.service';
@@ -54,7 +54,9 @@ export class Producer implements OnInit {
     const uid = this.authService.currentUser()?.uid;
     this.products.set(this.productsService.products().filter(product => product.createdBy === uid));
     if (uid && this.products().length && this.activeAuditTab() === 'inventory') {
-      this.loadInventorySnapshots();
+      untracked(() => {
+        void this.loadInventorySnapshots();
+      });
     }
   });
 

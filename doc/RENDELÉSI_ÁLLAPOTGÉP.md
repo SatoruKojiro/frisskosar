@@ -57,7 +57,7 @@ stateDiagram-v2
     inventory_reserved --> confirmed: rendelés visszaigazolva
     inventory_reserved --> cancelled: vásárlói lemondás
     confirmed --> processing: komissiózás indul
-    confirmed --> cancelled: admin/vásárlói megszakítás
+    confirmed --> cancelled: vásárlói/termelői megszakítás
 
     processing --> substitution_required: hiányjelentés
 
