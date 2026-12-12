@@ -61,4 +61,3 @@ For more information on using the Angular CLI, including detailed command refere
 készletben lévő termékeket rangsorol, és a kezdőlapon megjeleníti őket. A rendelési
 folyamat az aktív `timeSlots` rekordokat is felhasználja, továbbá külön dokumentumokban
 naplózza az `orderItems`, `orderEvents`, `inventorySnapshots` és `substitutions` adatokat.
->>>>>>> f1e0c4443572e2091fc43fe157cda16f366d7c3b
