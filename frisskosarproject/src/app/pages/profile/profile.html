@@ -132,6 +132,17 @@
                         <strong>{{ substitution.quantity }} db helyettesítési javaslat</strong>
                         <span class="substitution-price">{{ substitution.price | currency:'HUF':'symbol-narrow':'1.0-0' }} / db</span>
                     </div>
+                    <div class="substitution-products" aria-label="Helyettesítés részletei">
+                        <div class="substitution-products__item">
+                            <span>Eredeti termék</span>
+                            <strong>{{ getOriginalProductName(substitution) }}</strong>
+                        </div>
+                        <span class="substitution-products__arrow" aria-hidden="true">→</span>
+                        <div class="substitution-products__item">
+                            <span>Helyettesítő termék</span>
+                            <strong>{{ getSubstitutionProductName(substitution) }}</strong>
+                        </div>
+                    </div>
                     <p class="substitution-card__text">A termelő a hiányzó mennyiség pótlására ezt a terméket javasolja.</p>
                     <div class="substitution-actions" *ngIf="substitution.status === 'pending_customer'; else substitutionStatus">
                         <button class="btn btn-primary" type="button" (click)="decideSubstitution(substitution, true)">Elfogadom</button>

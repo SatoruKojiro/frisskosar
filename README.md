@@ -4,6 +4,9 @@ A deployolt verziók:
 - https://frisskosar--afrisskosar.europe-west4.hosted.app
 - https://afrisskosar.web.app
 
+Az élő kipróbálás három szerepkörhöz szükséges rövid útmutatója:
+[doc/ELO_KIPROBALAS.md](./doc/ELO_KIPROBALAS.md).
+
 A helyi futtatáshoz eszközök: 
 - Git
 - Node.js 24

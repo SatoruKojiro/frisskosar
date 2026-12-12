@@ -56,8 +56,12 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 ## Additional Resources
 
+<<<<<<< HEAD
+For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+=======
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 `recommendationProfiles` preferenciái alapján a `getWeeklyRecommendations` callable
 készletben lévő termékeket rangsorol, és a kezdőlapon megjeleníti őket. A rendelési
 folyamat az aktív `timeSlots` rekordokat is felhasználja, továbbá külön dokumentumokban
 naplózza az `orderItems`, `orderEvents`, `inventorySnapshots` és `substitutions` adatokat.
+>>>>>>> f1e0c4443572e2091fc43fe157cda16f366d7c3b

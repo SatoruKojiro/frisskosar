@@ -8,6 +8,7 @@ import { Substitution } from '../../models/order.model';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { FormsModule } from '@angular/forms';
 import { PushNotificationService } from '../../services/push-notification.service';
+import { ProductsService } from '../../services/products.service';
 
 @Component({
   selector: 'app-profile',
@@ -20,6 +21,7 @@ export class Profile implements OnInit {
   private authService = inject(AuthService);
   private ordersService = inject(OrdersService);
   private pushNotificationService = inject(PushNotificationService);
+  private productsService = inject(ProductsService);
 
   currentUser = this.authService.currentUser;
   orders = signal<Order[]>([]);
@@ -145,6 +147,18 @@ export class Profile implements OnInit {
     } catch (error) {
       console.error('Error deciding substitution:', error);
     }
+  }
+
+  getOriginalProductName(substitution: Substitution): string {
+    const order = this.orders().find(entry => entry.id === substitution.orderId);
+    const item = order?.items.find(entry => entry.itemId === substitution.orderItemId)
+      ?? order?.items.find(entry => entry.productId === substitution.originalProductId);
+    return item?.productName ?? substitution.originalProductId;
+  }
+
+  getSubstitutionProductName(substitution: Substitution): string {
+    return this.productsService.getProductById(substitution.substitutionProductId)?.name
+      ?? substitution.substitutionProductId;
   }
 
   async enablePushNotifications() {
